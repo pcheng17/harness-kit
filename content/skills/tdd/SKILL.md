@@ -34,5 +34,6 @@ When the shape of that interface is itself in question - how deep the module is,
 ## Rules of the loop
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Red without the fix.** When the fix is already written, show the test going red by reverting exactly the fix's lines (a reverse patch of its hunk, or `sed` on those lines), then restore them. A whole-file stash or checkout reverts every other edit in that file too.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactor on green.** Once a slice is green, tidy that slice's code against the smell baseline in step 3 of the `code-review` skill (`../code-review/SKILL.md`, relative to this skill's folder; read the list, don't run the review), while you still know why every piece is there. Keep it small and scoped to the slice just written. Tests stay unchanged and green: an edit that needs a test change isn't a refactor.
