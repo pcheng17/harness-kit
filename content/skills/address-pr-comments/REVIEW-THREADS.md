@@ -1,6 +1,10 @@
 # Review thread mechanics per platform
 
-Exact commands/tools for fetching review threads (with resolution state) and replying on a specific thread. Use whichever section matches the host resolved in step 0 of [SKILL.md](SKILL.md).
+Fetch resolved and unresolved threads and all replies before classifying them. If the history is incomplete, stop before any writes. Only `code-review` resolves or reopens threads or posts new findings.
+
+## Choose the review surface
+
+Start with the selected PR/MR's code host, project, and number. For a bare number or a branch lookup, use the code host documented in `docs/agents/issue-tracker.md` or infer it from the Git remote; ask if ambiguous. If the tracker is Linear, look for a Linear diff matching that exact code-host URL. Use Linear only for an exact match. If Linear lookup is unavailable, say so and use the code host unless the caller specified Linear. After matching a Linear diff, stay on that surface; report unavailable operations rather than switching hosts mid-review.
 
 ## GitHub
 
@@ -11,20 +15,24 @@ Resolution state (`isResolved`) is only exposed via GraphQL - the REST API doesn
 gh api user --jq .login
 ```
 
-**Fetch threads** (repo/PR inferred from `git remote -v`; substitute owner/repo/number):
+**Fetch threads** (substitute the selected PR's owner, repo, and number):
 ```
 gh api graphql -f query='
   query($owner:String!, $repo:String!, $number:Int!) {
     repository(owner:$owner, name:$repo) {
       pullRequest(number:$number) {
         reviewThreads(first: 100) {
+          pageInfo { hasNextPage endCursor }
           nodes {
             id
             isResolved
+            isOutdated
             path
             line
+            originalLine
             comments(first: 50) {
-              nodes { databaseId author { login } body url createdAt }
+              pageInfo { hasNextPage endCursor }
+              nodes { databaseId author { login } body url createdAt diffHunk }
             }
           }
         }
@@ -32,12 +40,26 @@ gh api graphql -f query='
     }
   }' -f owner=<owner> -f repo=<repo> -F number=<pr-number>
 ```
-Paginate with `reviewThreads(first:100, after:$cursor)` if a PR has more than 100 threads.
+Follow `pageInfo` to exhaustion. For more threads, add an `after: $cursor` argument and declare `$cursor: String` in the query. For more replies on a thread, query `node(id: $threadId) { ... on PullRequestReviewThread { comments(first: 50, after: $cursor) { pageInfo { hasNextPage endCursor } nodes { databaseId author { login } body url createdAt diffHunk } } } }` with `$threadId: ID!` and `$cursor: String`.
 
-**Reply to a thread** - reply to the *first* comment's `databaseId` in that thread (this is what threads the reply correctly; replying to a later comment in the same thread also works since GitHub threads by the root comment):
+**Reply to a thread** using the first comment's `databaseId`:
 ```
 gh api repos/<owner>/<repo>/pulls/<pr-number>/comments/<databaseId>/replies -f body="Addressed in <commit-link>."
 ```
+
+**New inline thread** on a changed line at the reviewed head (use `LEFT` for a removed line and `RIGHT` for an added line):
+```
+gh api repos/<owner>/<repo>/pulls/<pr-number>/comments \
+  -f body='<finding>' -f commit_id='<head-sha>' -f path='<path>' -F line=<line> -f side='<LEFT-or-RIGHT>'
+```
+
+**Resolve a thread** using the GraphQL thread `id`, not its first comment's `databaseId`:
+```
+gh api graphql -f query='mutation($id: ID!) {
+  resolveReviewThread(input: {threadId: $id}) { thread { id isResolved } }
+}' -f id='<thread-id>'
+```
+To reopen, declare the same `$id` but use `unresolveReviewThread` and check that `isResolved` is false.
 
 **Commit link format:** `https://github.com/<owner>/<repo>/commit/<sha>`
 
@@ -52,35 +74,35 @@ glab api user --jq .username
 
 **Fetch discussions** (each discussion is a thread; `resolvable`/`resolved` are per-note but consistent within a discussion):
 ```
-glab api projects/:id/merge_requests/<mr-iid>/discussions
+glab api --paginate projects/:id/merge_requests/<mr-iid>/discussions
 ```
-`:id` resolves to the current project when run inside the repo. Filter to discussions where `.notes[0].resolvable == true` (non-resolvable notes are plain comments, not review threads).
+Use the selected MR's project ID. `:id` is shorthand only when the checkout is that project. Filter to discussions where `.notes[0].resolvable == true` (non-resolvable notes are plain comments, not review threads). Keep all notes and read the first note's position, when present, as anchor metadata.
 
 **Reply to a thread:**
 ```
 glab api projects/:id/merge_requests/<mr-iid>/discussions/<discussion-id>/notes -f body="Addressed in <commit-link>."
 ```
 
+**New inline thread**: POST to `projects/:id/merge_requests/<mr-iid>/discussions` with JSON (`glab api --method POST ... --input -`). Set `body` and `position` with `position_type: "text"`, `base_sha`, `start_sha`, and `head_sha` from the reviewed MR's `diff_refs`, and both `old_path` and `new_path`. Set `new_line` for an added line or `old_line` for a removed line.
+
+**Resolve or reopen a thread** (`resolved=false` to reopen):
+```
+glab api --method PUT projects/:id/merge_requests/<mr-iid>/discussions/<discussion-id> -F resolved=true
+```
+
 **Commit link format:** `https://<host>/<namespace>/<project>/-/commit/<sha>`
 
 ## Linear (diff threads)
 
-Only relevant when this repo's PRs are wired into Linear's diff-review surface (see step 0 in [SKILL.md](SKILL.md)). All access is via the `mcp__linear__*` tools - use `ToolSearch` to load their exact schemas before calling, since they're versioned by the MCP server.
+Use the configured Linear MCP server. Before calling an operation, read its live input schema from the active harness: Claude Code can discover deferred tools with `ToolSearch`; Codex uses the tools exposed by its configured MCP server; Pi uses the definitions exposed by its MCP integration, such as `describeTool` in codemode. Match the operation by name, since prefixes can vary. If the schema is unavailable or does not support the required operation, report that limitation; do not guess arguments or endpoints.
 
-1. `mcp__linear__list_diffs` (or `get_diff`) - locate the diff object tied to this PR.
-2. `mcp__linear__get_diff_threads` - list threads on that diff, each with its comments and resolved state.
-3. `mcp__linear__save_diff_comment` - reply on a specific thread with the commit-link message.
-4. Do **not** call `mcp__linear__resolve_diff_thread` - this skill only replies, per its rule of leaving resolution to reviewers.
-
-Use `mcp__linear__get_user` (or the equivalent "me" lookup) to determine your own identity for the already-addressed check in step 3 of [SKILL.md](SKILL.md).
+1. `mcp__linear__get_diff` - look up the exact selected PR by its code-host URL and verify the returned project and number.
+2. `mcp__linear__get_diff_threads` - fetch all threads on that diff, with replies, `resolvedAt`, and anchors. Check the response for incomplete history.
+3. `mcp__linear__save_diff_comment` - for a reply, pass the top-level comment's Linear ID as `parentId`, not `externalThreadId`. For a new finding, pass `urlOrId` and a validated current diff-hunk `anchor` instead of `parentId`. If the current anchor cannot be established, report the finding without posting.
+4. `mcp__linear__resolve_diff_thread` - pass the top-level comment's Linear ID as `threadId` and `resolved: true` to resolve or `resolved: false` to reopen. `address-pr-comments` never calls this tool.
 
 **Commit link format:** same as wherever the underlying code host is (GitHub/GitLab) - Linear diffs mirror a real PR/MR, they don't replace it.
 
-## Detecting a resolving reply (step 3 of SKILL.md)
+## Detecting a fix marker
 
-A comment counts as "the marker" if its body matches either:
-
-- A commit URL: `/commit/[0-9a-f]{7,40}` (GitHub/GitLab format)
-- A bare SHA of 7-40 hex characters
-
-This is a plain text/regex check against comment bodies already fetched above - no extra API call needed.
+A fix marker is a standalone `Addressed in <commit link>.` reply from Phase B of [SKILL.md](SKILL.md). Accept platform Markdown formatting of the link, including autolinks and labeled links to a commit. A SHA or commit URL cited in a review comment or longer reply is not a marker. Both agents can share a login, so classify by message content and chronological order.

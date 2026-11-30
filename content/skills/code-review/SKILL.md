@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review the changes since a fixed point (commit, branch, tag, merge-base, or PR) along three axes - Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating ticket/spec asked for?), and Correctness (does the code work?). Runs each axis in a parallel sub-agent, verifies the findings, and reports the axes side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".
+description: Review the changes since a fixed point (commit, branch, tag, merge-base, or PR) along three axes - Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating ticket/spec asked for?), and Correctness (does the code work?). Runs each axis in a parallel sub-agent, verifies the findings, and reports the axes side by side. Use for a branch, work-in-progress changes, "review since X", or a PR review or re-review. Reports by default; publishes thread updates when explicitly invoked for a named PR/MR or asked to publish.
 ---
 
 Three-axis review of the diff between the working state and a fixed point:
@@ -13,6 +13,8 @@ Each axis runs as a **parallel sub-agent** so they don't pollute each other's co
 
 Your **caller** is whoever gave you this work: the user, or the agent that briefed you. If you can't ask them mid-task, end your turn with the question.
 
+Use PR/MR thread history to verify past fixes, follow up on work still needed, and identify distinct new findings. Publish thread updates only if the caller explicitly invokes this skill for a named PR/MR or explicitly asks to publish updates on the selected PR/MR. A request for a review or opinion alone, including when the skill is model-selected or called by another agent, does not authorize publication. Report-only or read-only instructions override publication.
+
 ## Process
 
 ### 1. Pin the fixed point
@@ -20,17 +22,18 @@ Your **caller** is whoever gave you this work: the user, or the agent that brief
 Run `git fetch` first so remote refs are current, then resolve the fixed point from what your caller said:
 
 - **A ref** (commit SHA, branch, tag, `main`, `HEAD~5`) - use it as given.
-- **A PR/MR** (number or link) - look up its base branch, head branch, and body (`gh pr view <n> --json baseRefName,headRefName,body` on GitHub). The fixed point is `origin/<base>`; if the current branch isn't the head branch, check it out first (`gh pr checkout <n>`), stopping if the working tree has uncommitted changes.
-- **Nothing** - if the current branch has an open PR/MR, treat it as named and use the bullet above; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). State the choice in the report.
+- **A PR/MR** (number or link) - look up its base branch, head branch, published head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`.
+- **Nothing** - use the current branch's open PR/MR to find the base, if any; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Treat an inferred PR/MR as report-only unless the caller explicitly asks to publish. State the choice in the report.
 
-Then choose the diff command:
+Then choose the review target and diff:
 
-- **Clean working tree** (`git status --porcelain` empty): `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base).
-- **Dirty working tree**: `git diff $(git merge-base <fixed-point> HEAD)`, which adds staged and unstaged changes to the committed ones. List untracked files with `git ls-files --others --exclude-standard` beside the diff command so reviewers read them whole. Note in the report that uncommitted work was included.
+- **Published PR/MR**: use `git diff <fixed-point>...<published-head-sha>`. Reviewers and verifiers must read files and run checks from a clean checkout of that exact SHA, even in report-only mode. Check out the PR/MR branch or fast-forward it only if this leaves local work undisturbed. If the caller named the PR/MR or asked to publish and you cannot use that SHA safely, stop. An inferred PR/MR with differing local work falls back to a local review, with no proposed or published thread dispositions.
+- **Local, clean tree**: use `git diff <fixed-point>...HEAD`.
+- **Local, dirty tree**: use `git diff $(git merge-base <fixed-point> HEAD)`, which adds staged and unstaged changes to the committed ones. List untracked files with `git ls-files --others --exclude-standard` beside the diff command so reviewers read them whole. Note in the report that uncommitted work was included.
 
-Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Note the commits with `git log <fixed-point>..<published-head-sha> --oneline` for a published PR/MR and `git log <fixed-point>..HEAD --oneline` for a local review.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the chosen diff (plus untracked files) is non-empty. A bad ref or empty diff should fail here - not inside parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`). An empty diff (including untracked files) stops a local review. On a PR/MR, still check existing threads: a change may have been removed entirely.
 
 Set the **word cap** from the diff's size (`--shortstat` on the chosen diff command): 400 words per reviewer, 800 when insertions plus deletions exceed 1,000.
 
@@ -43,7 +46,7 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask your caller where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-When step 1 resolved a PR/MR (named or defaulted), also fetch its existing review threads, resolved and unresolved, with the mechanics in `../address-pr-comments/REVIEW-THREADS.md` (relative to this skill's folder); resolve the host it needs as step 0 of `../address-pr-comments/SKILL.md` does. Every reviewer brief gets them, so points reviewers already raised are not reported again.
+When step 1 selected a published PR/MR as the review target, fetch every review thread with its full history, resolved state, and anchor state. Use the shared [review-thread reference](../address-pr-comments/REVIEW-THREADS.md) to choose the review surface and fetch threads. Do this on the first review and every re-review; the thread history, not the prior conversation, is the handoff.
 
 ### 3. Identify the standards sources
 
@@ -97,7 +100,7 @@ Spawn every sub-agent (Standards, Spec, Correctness, and Verification when the a
 
 Every reviewer brief also carries these shared rules:
 
-- The existing PR/MR review threads from step 2, if any, with: "Skip any point these threads already raise."
+- The existing PR/MR threads from step 2, if any, with: "Check each open issue on your axis against the current head, including outdated anchors. Use the latest actionable request and any fix marker as leads, not proof. Return the thread ID, verdict (fixed, still open, or unclear), and evidence. Review the full current diff for distinct new issues, including defects introduced by fixes. If a finding matches a resolved thread, report the thread ID and the evidence that the issue recurred instead of listing it as new."
 - The addendum's Reviewer brief, if any.
 - The **scratch rule**: "Do scratch work in your own `mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX"`, and never write into a directory you didn't create."
 - "Cite every finding's location as `path:line`; a requirement missing from the code cites its spec line instead, and mechanical-check lines stay as-is. Rank findings most severe first. Stay under <word cap> words; if the cap forces you to drop findings, end with how many lower-severity ones you left out." (Fill in the word cap from step 1.)
@@ -131,13 +134,30 @@ Spawn one fresh verifier per axis that returned findings, all in the same turn. 
 
 The brief: step 4's scratch rule, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle). Stay under <word cap> words." (The same cap as the reviewers.)
 
-Verification is done when every sent finding has a verdict. Drop refuted findings, mark unclear ones as **disputed**, and keep confirmed ones as reported.
+Verification is done when every sent finding has a verdict. Drop refuted findings, mark unclear ones as **disputed**, and keep confirmed ones as reported. Before updating an existing thread, verify the proposed disposition against the current code and, when relevant, reproduce the original failure or run its regression. The lead accounts for every open thread, including ones no reviewer claimed. A fix marker, renamed file, or outdated anchor alone does not justify resolution.
 
-### 6. Aggregate
+### 6. Reconcile PR/MR threads
+
+Decide the disposition of every open thread that raised an issue, including threads with a fix marker awaiting verification:
+
+- **Verified fixed**: resolve the existing thread.
+- **Clarification requested**: answer an unanswered author question on the existing thread. Say what change, if any, is still requested. If you cannot answer, say what is missing or who can answer; do not repeat that reply without new information. Infer roles from the messages, not the login, since both agents may share an account.
+- **Still needs work**: reply on the existing thread with what still fails and what change is needed if a fix claim made since the last actionable reviewer follow-up does not hold up, or if you have materially new evidence. Otherwise leave it open without another comment.
+- **Unclear**: leave it open. If a fix is awaiting verification, reply once per distinct blocker with what could not be checked. Request specific evidence or a reproducer if the author can help; otherwise say what reviewer-side check remains. On reruns report the blocker without repeating the same reply.
+
+If a resolved issue verifiably recurs at the published head, reopen the original thread and reply with the new evidence and requested change. If reopening is unavailable, post one new anchored thread linking the original; if that is not possible, report the blocker and the original link. If reopening succeeded but the reply failed, report the partial update and retry only the missing reply after checking current state.
+
+Post one thread for each distinct new verified finding that has a valid diff anchor. Deduplicate against prior threads and across axes for publication only; keep the axis reports separate. Report any finding that cannot be anchored.
+
+For report-only or read-only reviews, report these dispositions without writing to the platform. Otherwise re-fetch the PR head and thread history before posting: if the head changed, re-review before publishing; if a thread changed, reconcile it against the latest replies and resolution state. Use the platform mechanics from step 2 and report only updates that succeeded. Stop before blindly retrying a failed write: check the latest thread state for an already-applied update.
+
+### 7. Aggregate
 
 Once all sub-agents finish, remove the diff file and the temporary directory you created for it. Do this even if no findings needed verification.
 
 Present the reports under `## Standards`, `## Spec`, and `## Correctness` headings, verbatim or lightly cleaned, with step 5's verdicts applied. Do **not** merge or rerank findings across axes - the axes are deliberately separate (see _Why separate axes_). When the verification sub-agent ran, add its report under `## Verification`: it is a gate, not another axis - it states what ran and what failed, and carries no judgement to rerank.
+
+For a PR/MR, list thread outcomes (resolved, reopened, followed up, left open, and newly posted), with links where possible. In report-only mode, label proposed updates as such. Note any failed updates.
 
 End with a one-line summary: total findings per axis (and how many step 5 refuted), the worst issue _within each axis_ (if any), and whether verification passed when it ran. Don't pick a single winner across axes - that's the reranking the separation exists to prevent.
 

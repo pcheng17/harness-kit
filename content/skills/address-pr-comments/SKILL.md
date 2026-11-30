@@ -1,6 +1,6 @@
 ---
 name: address-pr-comments
-description: "Walk through a PR's unresolved review threads with you, then commit each agreed fix and reply on its thread."
+description: "Discuss new and follow-up PR review comments, then commit agreed fixes and reply on their threads."
 disable-model-invocation: true
 ---
 
@@ -11,41 +11,28 @@ Work through a pull/merge request's unresolved review threads in **two phases**:
 1. **Discuss** - scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
 2. **Execute** - carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
 
-That reply is the traceability marker - it tells reviewers exactly where the resolution happened, and tells a future run of this skill that the thread has already been handled.
-
-This skill never resolves/closes threads on the platform itself - replying with the commit link is as far as it goes. Leave the actual "mark resolved" click to the human reviewer once they've confirmed the fix.
+The commit reply is the handoff to `code-review`: it identifies a fix awaiting verification, not a closed thread. This skill leaves resolution to the reviewer.
 
 ## Reference doc
 
 [REVIEW-THREADS.md](REVIEW-THREADS.md) - exact fetch/reply mechanics per platform (GitHub, GitLab, Linear diffs). Read it before touching any platform API; don't guess at endpoints.
 
-## 0. Figure out where the code review lives
+## 1. Identify the PR/MR and its review surface
 
-Code review threads live wherever the PR/MR itself lives, which is not always the same place as the issue tracker (e.g. issues in Linear, code on GitHub). Resolve the host in this order:
-
-1. If `docs/agents/issue-tracker.md` exists (written by `/setup-pcheng-skills`) and names GitHub or GitLab, use that.
-2. If it names Linear, check whether this repo's PRs are wired into Linear's diff-review tools (`mcp__linear__list_diffs` returning results for this repo). If so, use Linear. If not, Linear only tracks issues here - fall back to step 3 for where the code lives.
-3. Infer from `git remote -v` (`github.com` → GitHub, `gitlab.com` or a self-hosted GitLab host → GitLab).
-4. If still unclear, ask the user.
-
-## 1. Identify the PR/MR
-
-If the user didn't name one, default to the PR/MR associated with the current branch. Confirm before proceeding if there's any doubt which one they mean.
+If the user didn't name one, default to the PR/MR associated with the current branch. Confirm before proceeding if there's any doubt which one they mean. Use [REVIEW-THREADS.md](REVIEW-THREADS.md) to choose the review surface. Carry the PR/MR's host, project, and number into every thread lookup.
 
 Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescribes its own recipe, load the `worktree-slots` skill (on Claude Code, call the Skill tool with "worktree-slots"; elsewhere, read its `SKILL.md`), take the worktree with its `scripts/wt.sh take <branch>` and `cd` to the path it prints last. Pull the latest. **Stop** if there are uncommitted changes (`git status --porcelain` is non-empty) and ask the user to commit or stash before continuing.
 
 ## 2. Fetch every thread and filter to candidates
 
-Pull all review threads with full comment history and resolution state (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). Also resolve "who am I" on the platform (your authenticated login) - needed for the already-handled check below.
+On every run, fetch all review threads with their full comment history and resolution state (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). Classify each thread from its history, oldest comment first:
 
-A thread is **already handled** and should be skipped if either:
+1. **Resolved** on the platform: skip.
+2. **Awaiting verification**: a fix marker follows the latest actionable reviewer request, with no later reply that asks for more work or requests evidence needed to verify the fix. Skip until that happens; acknowledgements do not reset this state.
+3. **Awaiting clarification**: a `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
+4. **Actionable**: an open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
 
-- The platform already shows it as resolved (or outdated), **or**
-- The last comment in the thread is from you and its body contains a commit link or SHA (the marker this skill posts in Phase B) - unless a reviewer has commented *after* that reply, in which case they've pushed back and it needs another pass.
-
-Also skip threads that are purely praise/acknowledgement with nothing to act on, or that reference a file no longer in the working tree.
-
-Everything else is a **candidate**. Order the candidates **oldest first** (by the thread's first comment). If none remain, report "No unresolved review comments to address" and stop.
+Distinguish fix markers from reviewer requests by their content, not by login: both agents may use the same account. Skip threads that contain no actionable request. Order candidates **oldest first** (by the thread's first comment), and summarize the latest request on each. If none remain, report "No unresolved review comments to address" and stop.
 
 ## Phase A - Discuss (no code changes)
 
@@ -63,9 +50,9 @@ Then go through each candidate **one at a time**, in order. For each:
 
 ### a. Show the full context
 
-- The file path and line number
-- The relevant code (read the file and show the surrounding lines as they are *now*)
-- The reviewer's comment, plus any later replies in the thread
+- The current file path and line number, or the original location if the issue cannot be located
+- The relevant code as it is now, or an explanation of what moved or disappeared
+- The original reviewer's comment, any fix replies, and the latest actionable follow-up in context
 
 ### b. Offer analysis and a suggestion
 
@@ -75,13 +62,13 @@ Then go through each candidate **one at a time**, in order. For each:
 
 ### c. Ask the user what to do
 
-Use the harness's structured question tool (`ask_user_question` in Pi or `AskUserQuestion` in Claude Code, for example) to get an explicit decision. Do not use a plain-text prompt when a structured question tool is available. Only fall back to a plain prompt in a non-interactive environment or a harness without such a tool.
+Get an explicit decision using the active harness's structured question tool when available in the current mode (for example, `AskUserQuestion` in Claude Code, `request_user_input` in Codex, or `ask_user_question` in Pi). Otherwise ask in plain text and wait for the answer. If the caller cannot answer in this run, stop with the proposed decision instead of acting.
 
 Present these options:
 
 - **Apply** - apply your suggestion as described.
 - **Skip** - the user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
-- **Reply to reviewer** - draft a reply asking for clarification instead of changing code (the user approves the text).
+- **Reply to reviewer** - draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
 
 Put your recommended option first and append `(Recommended)` to its label. This may be **Reply to reviewer** rather than **Apply** when the request is ambiguous or contested.
 
@@ -91,7 +78,7 @@ The user provides a modified approach through the tool's automatic custom-answer
 
 Store a plan entry per thread - enough to execute without re-deciding:
 
-- `thread_id`, `path`, `line`, the first comment's reply target (see [REVIEW-THREADS.md](REVIEW-THREADS.md)), `reviewer_login`
+- `thread_id`, `path`, `line`, the first comment's reply target (see [REVIEW-THREADS.md](REVIEW-THREADS.md)), `reviewer_login`, and the approved request's comment ID and text
 - `action`: one of `change`, `skip`, `reply`
 - `plan`: the agreed change description, or the exact reply text
 
@@ -118,6 +105,8 @@ Use the structured question tool to ask the user to confirm before proceeding to
 
 ## Phase B - Execute
 
+Before implementing, check that the published head and approved threads still match the plan. If new commits or replies change the plan, discuss the affected threads again before acting.
+
 Process the `change` threads one at a time, in file order:
 
 ### a. Implement
@@ -134,19 +123,19 @@ If a change turns out to be unclear or the file has diverged from what the plan 
 
 ### c. Push
 
-Once all `change` commits are made, push the branch (regular push only - never force-push; if the remote has moved, rebase and push again, and if it still fails, stop and tell the user). Push **before** replying so the commit links in step d actually resolve.
+Once all `change` commits are made, push the branch (regular push only - never force-push; if the remote has moved, rebase and push again, and if it still fails, stop and tell the user). Push **before** replying so the commit links in step d actually resolve. If rebasing rewrites a commit, update the thread-to-commit mapping to the pushed SHA.
 
 ### d. Reply with the resolving commit link
 
-For each addressed thread, reply **on that specific thread** (not a general PR comment) with a short message linking the commit:
+Re-fetch each thread before posting. If it was resolved or a new or edited actionable request changes what the approval covered, withhold the marker and report the pushed commit and changed thread. Otherwise reply **on that specific thread** (not a general PR comment) with a short message linking the commit:
 
 > Addressed in <commit link>.
 
-Get the exact reply mechanics and commit-link format for the host platform from [REVIEW-THREADS.md](REVIEW-THREADS.md). Never post this reply if the commit failed.
+Get the exact reply mechanics and commit-link format for the host platform from [REVIEW-THREADS.md](REVIEW-THREADS.md). Post only for pushed commits. If posting fails, check the thread before retrying. Report any missing reply with its pushed SHA so it can be retried without making another fix commit.
 
 ### e. Send the clarification replies
 
-For each `reply` thread, post the user-approved clarification text on that thread.
+For each `reply` thread, re-fetch it and post the user-approved clarification only if the thread is still open and no later message answers the question, posts the same question, or changes the request it refers to. On a failed write, check whether it landed before retrying.
 
 ## Wrap up
 
