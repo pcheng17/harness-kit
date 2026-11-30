@@ -15,7 +15,7 @@ The commit reply is the handoff to `code-review`: it identifies a fix awaiting v
 
 ## Reference doc
 
-[REVIEW-THREADS.md](REVIEW-THREADS.md) - exact fetch/reply mechanics per platform (GitHub, GitLab, Linear diffs). Read it before touching any platform API; don't guess at endpoints.
+[REVIEW-THREADS.md](REVIEW-THREADS.md) - exact fetch/reply mechanics per platform (GitHub, GitLab). Read it before touching any platform API; don't guess at endpoints.
 
 ## 1. Identify the PR/MR and its review surface
 
