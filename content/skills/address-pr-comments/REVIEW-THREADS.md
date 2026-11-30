@@ -4,7 +4,7 @@ Fetch resolved and unresolved threads and all replies before classifying them. I
 
 ## Choose the review surface
 
-Start with the selected PR/MR's code host, project, and number. For a bare number or a branch lookup, use the code host documented in `docs/agents/issue-tracker.md` or infer it from the Git remote; ask if ambiguous. If the tracker is Linear, look for a Linear diff matching that exact code-host URL. Use Linear only for an exact match. If Linear lookup is unavailable, say so and use the code host unless the caller specified Linear. After matching a Linear diff, stay on that surface; report unavailable operations rather than switching hosts mid-review.
+Review on the code host that holds the selected PR/MR, with its project and number. For a bare number or a branch lookup, use the code host documented in `docs/agents/issue-tracker.md` or infer it from the Git remote; ask if ambiguous. A Linear issue tracker does not make Linear the review surface: Linear diffs only mirror code-host threads. Use a Linear diff only when the caller names one, and then only the diff matching that exact code-host URL; if none matches or Linear is unavailable, say so and stop. Stay on the chosen surface for the whole run; report unavailable operations rather than switching surfaces mid-review.
 
 ## GitHub
 
