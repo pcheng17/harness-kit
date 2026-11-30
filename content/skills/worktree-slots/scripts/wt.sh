@@ -253,6 +253,23 @@ pr_state() {
     fi
 }
 
+# Succeeds when no PR for <branch> is open and a merged PR from this repository (not a fork) has the
+# branch's tip as its head, or a head that contains the tip. A branch that gained commits after its
+# PR merged, or that only shares its name with a fork's merged PR, fails.
+merged_at_tip() {
+    local branch="$1" tip oid oids
+    [ "$(pr_state "$branch")" = MERGED ] || return 1
+    oids="$(cd "$primary" && gh pr list --state merged --head "$branch" --json headRefOid,isCrossRepository \
+        --jq '.[] | select(.isCrossRepository | not) | .headRefOid')" || return 1
+    tip="$(git -C "$primary" rev-parse --verify --quiet "refs/heads/$branch")" || return 1
+    while IFS= read -r oid; do
+        [ -n "$oid" ] || continue
+        [ "$oid" != "$tip" ] || return 0
+        ! git -C "$primary" merge-base --is-ancestor "$tip" "$oid" 2>/dev/null || return 0
+    done <<<"$oids"
+    return 1
+}
+
 # Prints free, done or busy for one slot. A slot on the base branch is busy, so its branch is never deleted.
 slot_state() {
     local path="$1" branch="$2" locked="$3"
@@ -557,11 +574,22 @@ prune() {
         fi
     done
 
-    left="$(git -C "$primary" for-each-ref --format='%(refname:short)%09%(worktreepath)' refs/heads |
-        awk -F'\t' -v base="$base" '$2 == "" && $1 != base { print "  " $1 }')"
+    # A branch no worktree has checked out (e.g. one whose slot was parked) is deleted once a merged
+    # PR holds its tip; the rest are listed. Git refuses to delete a branch that a worktree is
+    # rebasing or bisecting, which shows as checked out nowhere; that branch is kept with a warning.
+    left=""
+    while IFS= read -r branch; do
+        if merged_at_tip "$branch"; then
+            git -C "$primary" branch -D "$branch" ||
+                echo "worktree: warning: could not delete merged branch $branch"
+        else
+            left+="  $branch"$'\n'
+        fi
+    done < <(git -C "$primary" for-each-ref --format='%(refname:lstrip=2)%09%(worktreepath)' refs/heads |
+        awk -F'\t' -v base="$base" '$2 == "" && $1 != base { print $1 }')
     if [ -n "$left" ]; then
         echo "Local branches not checked out in any worktree (left alone):"
-        echo "$left"
+        printf '%s' "$left"
     fi
 }
 
