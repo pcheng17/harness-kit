@@ -873,5 +873,52 @@ check "names what it needs" grep -q "needs flock or perl" "$T/err"
 check "prints no path" [ -z "$out" ]
 check "creates no branch" not has_branch feat/e
 
+echo "== a free slot parked before origin ignored its leftover files is moved to origin and reused"
+setup
+take feat/a >/dev/null 2>&1
+(cd "$(slot 00)" && "$SCRIPT" park >/dev/null 2>&1)
+old_base="$(git -C "$(slot 00)" rev-parse HEAD)"
+mkdir -p "$(slot 00)/out" && touch "$(slot 00)/out/generated"
+printf 'build/\nout/\n' >"$T/seed/.gitignore"
+git -C "$T/seed" commit -q -am "ignore out" && git -C "$T/seed" push -q origin main
+out="$(take feat/b 2>"$T/err")"
+check "stale free slot 00 reused" [ "$(tail -n1 <<<"$out")" = "$(slot 00)" ]
+check "stdout is only the path" [ "$(wc -l <<<"$out")" -eq 1 ]
+check "says it moved the slot" grep -q "moved $(slot 00) to origin/main" "$T/err"
+check "branch starts at the new origin/main" [ "$(git -C "$(slot 00)" rev-parse HEAD^)" = "$old_base" ]
+check "leftover file kept" [ -e "$(slot 00)/out/generated" ]
+
+echo "== a stale free slot whose untracked files origin does not ignore is left where it was"
+(cd "$(slot 00)" && "$SCRIPT" park >/dev/null 2>&1)
+git -C "$(slot 00)" checkout -q --detach "$old_base"
+touch "$(slot 00)/notes"
+out="$(take feat/c 2>"$T/err")"
+check "dirty free slot skipped, creates 01" [ "$(tail -n1 <<<"$out")" = "$(slot 01)" ]
+check "names the skipped slot and why" grep -q "skipping detached slot $(slot 00): uncommitted changes" "$T/err"
+check "skipped slot's HEAD unchanged" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$old_base" ]
+check "untracked file kept" [ -e "$(slot 00)/notes" ]
+
+echo "== a stale free slot mid-bisect is never moved"
+rm "$(slot 00)/notes"
+touch "$(git -C "$(slot 00)" rev-parse --absolute-git-dir)/BISECT_LOG"
+out="$(take feat/d 2>"$T/err")"
+check "mid-bisect slot skipped, creates 02" [ "$(tail -n1 <<<"$out")" = "$(slot 02)" ]
+check "mid-bisect slot's HEAD unchanged" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$old_base" ]
+rm "$(git -C "$(slot 00)" rev-parse --absolute-git-dir)/BISECT_LOG"
+
+echo "== a detached slot with commits origin lacks is never moved"
+git -C "$(slot 00)" commit -q --allow-empty -m local
+local_head="$(git -C "$(slot 00)" rev-parse HEAD)"
+out="$(take feat/e 2>"$T/err")"
+check "slot with local commit skipped, creates 03" [ "$(tail -n1 <<<"$out")" = "$(slot 03)" ]
+check "local commit still checked out" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$local_head" ]
+
+echo "== a locked detached slot is skipped with a reason"
+git -C "$(slot 00)" checkout -q --detach origin/main
+git -C "$P" worktree lock "$(slot 00)"
+out="$(take feat/f 2>"$T/err")"
+check "locked slot skipped" [ "$(tail -n1 <<<"$out")" = "$(slot 04)" ]
+check "says it is locked" grep -q "skipping detached slot $(slot 00): locked" "$T/err"
+
 echo
 if [ $fails -eq 0 ]; then echo "ALL PASSED"; rm -rf "${universes[@]}"; else echo "$fails FAILED (kept ${universes[*]})"; exit 1; fi
