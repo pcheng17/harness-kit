@@ -57,6 +57,8 @@ head_branch() { git -C "$1" symbolic-ref -q --short HEAD || echo detached; }
 is_locked() { git -C "$P" worktree list --porcelain | awk -v p="$1" '$1=="worktree"{w=$2} $1=="locked" && w==p{f=1} END{exit !f}'; }
 has_branch() { git -C "$P" rev-parse -q --verify "refs/heads/$1" >/dev/null; }
 merged() { echo MERGED >"$GH_STUB_DIR/$1"; }
+# Marks <branch>'s PR merged from this repository with head commit <oid>.
+merged_at() { merged "$1"; echo "$2" >"$GH_STUB_DIR/$1.oid"; }
 
 echo "== take on empty creates slot 00, prints path last, locks, inits submodule"
 setup
@@ -151,7 +153,20 @@ check "list shows MERGED" grep -q MERGED <<<"$out"
 echo "== prune removes free and done slots, highest first, honouring --keep"
 # State: 00 feat/b open; 01 feat/c locked; 02 free; 03 feat/e merged; 04 feat/f locked; 05 feat/g locked.
 (cd "$(slot 05)" && "$SCRIPT" park >/dev/null 2>&1)   # 05 free; feat/g left behind
+# Branches outside any worktree: parked earlier and merged since; merged, then committed to; only
+# sharing a name with a fork's merged PR (no same-repo head).
+git -C "$P" branch feat/orphan origin/main; merged_at feat-orphan "$(git -C "$P" rev-parse origin/main)"
+git -C "$P" branch feat/later origin/main; merged_at feat-later "$(git -C "$P" rev-parse origin/main)"
+git -C "$P" commit-tree -p origin/main -m later "origin/main^{tree}" | xargs git -C "$P" update-ref refs/heads/feat/later
+git -C "$P" branch feat/fork origin/main; merged feat-fork
+GH_STUB_UNAUTH=1 wt prune --keep 99 >/dev/null 2>&1
+check "gh unavailable: merged branch outside any worktree kept" has_branch feat/orphan
 out="$(wt prune --keep 1 2>&1)"
+check "merged branch outside any worktree deleted" not has_branch feat/orphan
+check "deleted branch not listed as left alone" not grep -q '^  feat/orphan$' <<<"$out"
+check "branch with commits after its merged PR kept" has_branch feat/later
+check "it is listed as left alone" grep -q '^  feat/later$' <<<"$out"
+check "branch named like a fork's merged PR kept" has_branch feat/fork
 check "free slot 02 kept (first free)" [ -d "$(slot 02)" ]
 check "free slot 05 removed" [ ! -e "$(slot 05)" ]
 check "done slot 03 removed" [ ! -e "$(slot 03)" ]
