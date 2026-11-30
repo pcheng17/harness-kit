@@ -184,6 +184,45 @@ is_dirty() {
     [ -n "$status" ]
 }
 
+# Succeeds when the worktree's only changes are untracked files.
+only_untracked() {
+    local status
+    status="$(git -C "$1" status --porcelain --ignore-submodules=none 2>/dev/null)" || return 1
+    [ -n "$status" ] && ! grep -qv '^?? ' <<<"$status"
+}
+
+# Succeeds when a git operation (rebase, bisect, merge, cherry-pick, revert) is under way in the
+# worktree. These leave HEAD detached, so worktree list shows such a worktree as a detached slot.
+operation_in_progress() {
+    local gitdir f
+    gitdir="$(git -C "$1" rev-parse --absolute-git-dir)" || return 0
+    for f in rebase-merge rebase-apply BISECT_LOG MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+        [ ! -e "$gitdir/$f" ] || return 0
+    done
+    return 1
+}
+
+# Tries to make an unlocked detached slot whose only changes are untracked files free by moving it
+# to origin/<base>: a slot parked before the base learned to ignore some build or tool output shows
+# those files as untracked. Moves only a slot whose HEAD the base already contains and that has no
+# operation under way, so no commit or in-progress work is left behind, and moves it back unless the
+# move made it clean. Git refuses a checkout that would overwrite an untracked file.
+refresh_stale_slot() {
+    local path="$1" old
+    old="$(git -C "$path" rev-parse HEAD)" || return 0
+    git -C "$path" merge-base --is-ancestor "$old" "refs/remotes/origin/$base" || return 0
+    [ "$old" != "$(git -C "$primary" rev-parse "refs/remotes/origin/$base")" ] || return 0
+    ! operation_in_progress "$path" || return 0
+    git -C "$path" checkout --quiet --detach "refs/remotes/origin/$base" 2>/dev/null || return 0
+    if update_submodules "$path" --quiet && ! is_dirty "$path"; then
+        echo "worktree: moved $path to origin/$base; its untracked files are ignored there"
+        return 0
+    fi
+    git -C "$path" checkout --quiet --detach "$old" &&
+        update_submodules "$path" --quiet ||
+        echo "worktree: warning: could not return $path to $old after moving it to origin/$base"
+}
+
 gh_ok=1
 # Records whether gh can answer PR queries, saying so once when it cannot. Runs in the main shell
 # because pr_state is called from command substitutions, whose assignments would be lost.
@@ -324,9 +363,19 @@ take() {
 
         # Free slots first, so gh is asked about branch slots only when no free slot exists.
         while IFS=$'\x1f' read -r k path slot_branch locked _; do
-            if [ -z "$slot_branch" ] && [ "$(slot_state "$path" "" "$locked")" = free ]; then
+            [ -z "$slot_branch" ] || continue
+            if [ "$locked" -eq 0 ] && only_untracked "$path"; then
+                refresh_stale_slot "$path"
+            fi
+            if [ "$(slot_state "$path" "" "$locked")" = free ]; then
                 chosen="$path"
                 break
+            elif [ "$locked" -eq 1 ]; then
+                echo "worktree: skipping detached slot $path: locked"
+            elif [ ! -d "$path" ]; then
+                echo "worktree: skipping detached slot $path: its directory is missing"
+            else
+                echo "worktree: skipping detached slot $path: uncommitted changes (see git -C $path status)"
             fi
         done < <(slots)
         if [ -z "$chosen" ]; then

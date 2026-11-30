@@ -17,6 +17,8 @@ Run `scripts/wt.sh` in this skill's folder, from anywhere inside the repository 
 | Done | on a branch whose PR is merged, unlocked, clean | reuses it and deletes that local branch |
 | Busy | locked, uncommitted changes (submodules included), or a branch with an open, closed or no PR | skips it |
 
+A slot parked before the base learned to ignore some build or tool output shows those files as untracked. So when a detached, unlocked slot's only changes are untracked files, `take` moves it to `origin/<base>` and keeps it there only if that leaves it clean. It never moves a slot that has commits the base lacks or a rebase, bisect, merge, cherry-pick or revert under way. `take` prints why it skips each detached slot.
+
 A branch counts as merged only when `gh` reports a merged PR for it (squash merges hide the branch from git), so without an authenticated `gh` every slot on a branch stays busy.
 
 ## Subcommands
