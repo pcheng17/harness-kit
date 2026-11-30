@@ -17,18 +17,9 @@ The commit reply is the handoff to `code-review`: it identifies a fix awaiting v
 
 [REVIEW-THREADS.md](REVIEW-THREADS.md) - exact fetch/reply mechanics per platform (GitHub, GitLab, Linear diffs). Read it before touching any platform API; don't guess at endpoints.
 
-## 0. Figure out where the code review lives
+## 1. Identify the PR/MR and its review surface
 
-Code review threads live wherever the PR/MR itself lives, which is not always the same place as the issue tracker (e.g. issues in Linear, code on GitHub). Resolve the host in this order:
-
-1. If `docs/agents/issue-tracker.md` exists (written by `/setup-pcheng-skills`) and names GitHub or GitLab, use that.
-2. If it names Linear, look up the exact PR/MR in Linear's diff-review tools. Use Linear only if the result matches the selected PR/MR's code host, project, and number. If you must identify the PR/MR first, use the code host in step 3 for that lookup. Otherwise fall back to the code host for review threads.
-3. Infer from `git remote -v` (`github.com` → GitHub, `gitlab.com` or a self-hosted GitLab host → GitLab).
-4. If still unclear, ask the user.
-
-## 1. Identify the PR/MR
-
-If the user didn't name one, default to the PR/MR associated with the current branch. Confirm before proceeding if there's any doubt which one they mean. Carry its host, project, and number into every thread lookup.
+If the user didn't name one, default to the PR/MR associated with the current branch. Confirm before proceeding if there's any doubt which one they mean. Use [REVIEW-THREADS.md](REVIEW-THREADS.md) to choose the review surface. Carry the PR/MR's host, project, and number into every thread lookup.
 
 Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescribes its own recipe, load the `worktree-slots` skill (on Claude Code, call the Skill tool with "worktree-slots"; elsewhere, read its `SKILL.md`), take the worktree with its `scripts/wt.sh take <branch>` and `cd` to the path it prints last. Pull the latest. **Stop** if there are uncommitted changes (`git status --porcelain` is non-empty) and ask the user to commit or stash before continuing.
 
@@ -71,7 +62,7 @@ Then go through each candidate **one at a time**, in order. For each:
 
 ### c. Ask the user what to do
 
-Use the harness's structured question tool (`ask_user_question` in Pi or `AskUserQuestion` in Claude Code, for example) to get an explicit decision. Do not use a plain-text prompt when a structured question tool is available. Only fall back to a plain prompt in a non-interactive environment or a harness without such a tool.
+Get an explicit decision using the active harness's structured question tool when available in the current mode (for example, `AskUserQuestion` in Claude Code, `request_user_input` in Codex, or `ask_user_question` in Pi). Otherwise ask in plain text and wait for the answer. If the caller cannot answer in this run, stop with the proposed decision instead of acting.
 
 Present these options:
 

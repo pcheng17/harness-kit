@@ -1,6 +1,10 @@
 # Review thread mechanics per platform
 
-Use the host resolved in step 0 of [SKILL.md](SKILL.md). Fetch resolved and unresolved threads and all replies before classifying them. If the history is incomplete, stop before any writes. Only `code-review` resolves or reopens threads or posts new findings.
+Fetch resolved and unresolved threads and all replies before classifying them. If the history is incomplete, stop before any writes. Only `code-review` resolves or reopens threads or posts new findings.
+
+## Choose the review surface
+
+Start with the selected PR/MR's code host, project, and number. For a bare number or a branch lookup, use the code host documented in `docs/agents/issue-tracker.md` or infer it from the Git remote; ask if ambiguous. If the tracker is Linear, look for a Linear diff matching that exact code-host URL. Use Linear only for an exact match. If Linear lookup is unavailable, say so and use the code host unless the caller specified Linear. After matching a Linear diff, stay on that surface; report unavailable operations rather than switching hosts mid-review.
 
 ## GitHub
 
@@ -46,7 +50,7 @@ gh api repos/<owner>/<repo>/pulls/<pr-number>/comments/<databaseId>/replies -f b
 **New inline thread** on a changed line at the reviewed head (use `LEFT` for a removed line and `RIGHT` for an added line):
 ```
 gh api repos/<owner>/<repo>/pulls/<pr-number>/comments \
-  -f body='<finding>' -f commit_id='<head-sha>' -f path='<path>' -F line=<line> -f side=RIGHT
+  -f body='<finding>' -f commit_id='<head-sha>' -f path='<path>' -F line=<line> -f side='<LEFT-or-RIGHT>'
 ```
 
 **Resolve a thread** using the GraphQL thread `id`, not its first comment's `databaseId`:
@@ -90,7 +94,7 @@ glab api --method PUT projects/:id/merge_requests/<mr-iid>/discussions/<discussi
 
 ## Linear (diff threads)
 
-Only relevant when this repo's PRs are wired into Linear's diff-review surface (see step 0 in [SKILL.md](SKILL.md)). All access is via the `mcp__linear__*` tools - use `ToolSearch` to load their exact schemas before calling, since they're versioned by the MCP server.
+Use the configured Linear MCP server. Before calling an operation, read its live input schema from the active harness: Claude Code can discover deferred tools with `ToolSearch`; Codex uses the tools exposed by its configured MCP server; Pi uses the definitions exposed by its MCP integration, such as `describeTool` in codemode. Match the operation by name, since prefixes can vary. If the schema is unavailable or does not support the required operation, report that limitation; do not guess arguments or endpoints.
 
 1. `mcp__linear__get_diff` - look up the exact selected PR by its code-host URL and verify the returned project and number.
 2. `mcp__linear__get_diff_threads` - fetch all threads on that diff, with replies, `resolvedAt`, and anchors. Check the response for incomplete history.

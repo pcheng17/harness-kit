@@ -46,7 +46,7 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask your caller where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-When step 1 selected a published PR/MR as the review target, fetch every review thread with its full history, resolved state, and anchor state. Use [REVIEW-THREADS.md](../address-pr-comments/REVIEW-THREADS.md) and the host selection in step 0 of [address-pr-comments](../address-pr-comments/SKILL.md). Do this on the first review and every re-review; the thread history, not the prior conversation, is the handoff.
+When step 1 selected a published PR/MR as the review target, fetch every review thread with its full history, resolved state, and anchor state. Use the shared [review-thread reference](../address-pr-comments/REVIEW-THREADS.md) to choose the review surface and fetch threads. Do this on the first review and every re-review; the thread history, not the prior conversation, is the handoff.
 
 ### 3. Identify the standards sources
 
