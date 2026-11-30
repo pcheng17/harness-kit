@@ -98,7 +98,7 @@ Give each reviewer the diff command, the commit list, the untracked-file list, a
 
 Every reviewer brief also carries these shared rules:
 
-- The existing PR/MR threads from step 2, if any, with: "Check each open issue on your axis against the current head, including outdated anchors. Use the latest actionable request and any fix marker as leads, not proof. Return the thread ID, verdict (fixed, still open, or unclear), and evidence. Put an issue already raised under its existing thread, not in the list of new findings. Review the full current diff for distinct new issues, including defects introduced by fixes."
+- The existing PR/MR threads from step 2, if any, with: "Check each open issue on your axis against the current head, including outdated anchors. Use the latest actionable request and any fix marker as leads, not proof. Return the thread ID, verdict (fixed, still open, or unclear), and evidence. Review the full current diff for distinct new issues, including defects introduced by fixes. If a finding matches a resolved thread, report the thread ID and the evidence that the issue recurred instead of listing it as new."
 - The addendum's Reviewer brief, if any.
 - The **scratch rule**: "Do scratch work in your own `mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX"`, and never write into a directory you didn't create."
 - "Cite every finding's location as `path:line`; a requirement missing from the code cites its spec line instead, and mechanical-check lines stay as-is. Rank findings most severe first. Stay under <word cap> words; if the cap forces you to drop findings, end with how many lower-severity ones you left out." (Fill in the word cap from step 1.)
@@ -139,10 +139,13 @@ Verification is done when every sent finding has a verdict. Drop refuted finding
 Decide the disposition of every open thread that raised an issue, including threads with a fix marker awaiting verification:
 
 - **Verified fixed**: resolve the existing thread.
+- **Clarification requested**: answer an unanswered author question on the existing thread. Say what change, if any, is still requested. If you cannot answer, say what is missing or who can answer; do not repeat that reply without new information. Infer roles from the messages, not the login, since both agents may share an account.
 - **Still needs work**: reply on the existing thread with what still fails and what change is needed if a fix claim made since the last actionable reviewer follow-up does not hold up, or if you have materially new evidence. Otherwise leave it open without another comment.
-- **Unclear**: leave it open and report what could not be verified.
+- **Unclear**: leave it open. If a fix is awaiting verification, reply once per distinct blocker with what could not be checked. Request specific evidence or a reproducer if the author can help; otherwise say what reviewer-side check remains. On reruns report the blocker without repeating the same reply.
 
-Post one thread for each distinct new verified finding that has a valid diff anchor. Deduplicate against prior threads and across axes for publication only; keep the axis reports separate. If a previously resolved issue recurs, report it with the old thread link rather than silently dropping it or opening a duplicate. Report any finding that cannot be anchored.
+If a resolved issue verifiably recurs at the published head, reopen the original thread and reply with the new evidence and requested change. If reopening is unavailable, post one new anchored thread linking the original; if that is not possible, report the blocker and the original link. If reopening succeeded but the reply failed, report the partial update and retry only the missing reply after checking current state.
+
+Post one thread for each distinct new verified finding that has a valid diff anchor. Deduplicate against prior threads and across axes for publication only; keep the axis reports separate. Report any finding that cannot be anchored.
 
 For report-only or read-only reviews, report these dispositions without writing to the platform. Otherwise re-fetch the PR head and thread history before posting: if the head changed, re-review before publishing; if a thread changed, reconcile it against the latest replies and resolution state. Use the platform mechanics from step 2 and report only updates that succeeded. Stop before blindly retrying a failed write: check the latest thread state for an already-applied update.
 
@@ -150,7 +153,7 @@ For report-only or read-only reviews, report these dispositions without writing 
 
 Present the reports under `## Standards`, `## Spec`, and `## Correctness` headings, verbatim or lightly cleaned, with step 5's verdicts applied. Do **not** merge or rerank findings across axes - the axes are deliberately separate (see _Why separate axes_). When the verification sub-agent ran, add its report under `## Verification`: it is a gate, not another axis - it states what ran and what failed, and carries no judgement to rerank.
 
-For a PR/MR, list thread outcomes (resolved, followed up, left open, and newly posted), with links where possible. In report-only mode, label proposed updates as such. Note any failed updates.
+For a PR/MR, list thread outcomes (resolved, reopened, followed up, left open, and newly posted), with links where possible. In report-only mode, label proposed updates as such. Note any failed updates.
 
 End with a one-line summary: total findings per axis (and how many step 5 refuted), the worst issue _within each axis_ (if any), and whether verification passed when it ran. Don't pick a single winner across axes - that's the reranking the separation exists to prevent.
 

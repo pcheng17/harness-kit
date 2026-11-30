@@ -37,8 +37,9 @@ Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescr
 On every run, fetch all review threads with their full comment history and resolution state (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). Classify each thread from its history, oldest comment first:
 
 1. **Resolved** on the platform: skip.
-2. **Awaiting verification**: a fix marker follows the latest actionable reviewer request, with no later reply that asks for more work. Skip until the reviewer responds. Acknowledgements do not reset this state.
-3. **Actionable**: an open thread has an unaddressed request, whether in the root comment or in a later reply after a fix marker. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
+2. **Awaiting verification**: a fix marker follows the latest actionable reviewer request, with no later reply that asks for more work or requests evidence needed to verify the fix. Skip until that happens; acknowledgements do not reset this state.
+3. **Awaiting clarification**: a `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
+4. **Actionable**: an open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
 
 Distinguish fix markers from reviewer requests by their content, not by login: both agents may use the same account. Skip threads that contain no actionable request. Order candidates **oldest first** (by the thread's first comment), and summarize the latest request on each. If none remain, report "No unresolved review comments to address" and stop.
 
@@ -76,7 +77,7 @@ Present these options:
 
 - **Apply** - apply your suggestion as described.
 - **Skip** - the user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
-- **Reply to reviewer** - draft a reply asking for clarification instead of changing code (the user approves the text).
+- **Reply to reviewer** - draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
 
 Put your recommended option first and append `(Recommended)` to its label. This may be **Reply to reviewer** rather than **Apply** when the request is ambiguous or contested.
 
@@ -143,7 +144,7 @@ Get the exact reply mechanics and commit-link format for the host platform from 
 
 ### e. Send the clarification replies
 
-For each `reply` thread, post the user-approved clarification text on that thread.
+For each `reply` thread, re-fetch it and post the user-approved clarification only if the thread is still open and no later message answers the question, posts the same question, or changes the request it refers to. On a failed write, check whether it landed before retrying.
 
 ## Wrap up
 

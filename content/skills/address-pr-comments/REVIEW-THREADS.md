@@ -1,6 +1,6 @@
 # Review thread mechanics per platform
 
-Use the host resolved in step 0 of [SKILL.md](SKILL.md). Fetch resolved and unresolved threads and all replies before classifying them. If the history is incomplete, stop before any writes. Only `code-review` resolves threads or posts new findings.
+Use the host resolved in step 0 of [SKILL.md](SKILL.md). Fetch resolved and unresolved threads and all replies before classifying them. If the history is incomplete, stop before any writes. Only `code-review` resolves or reopens threads or posts new findings.
 
 ## GitHub
 
@@ -49,12 +49,13 @@ gh api repos/<owner>/<repo>/pulls/<pr-number>/comments \
   -f body='<finding>' -f commit_id='<head-sha>' -f path='<path>' -F line=<line> -f side=RIGHT
 ```
 
-**Resolve a verified fixed thread** using the GraphQL thread `id`, not its first comment's `databaseId`:
+**Resolve a thread** using the GraphQL thread `id`, not its first comment's `databaseId`:
 ```
 gh api graphql -f query='mutation($id: ID!) {
   resolveReviewThread(input: {threadId: $id}) { thread { id isResolved } }
 }' -f id='<thread-id>'
 ```
+To reopen, declare the same `$id` but use `unresolveReviewThread` and check that `isResolved` is false.
 
 **Commit link format:** `https://github.com/<owner>/<repo>/commit/<sha>`
 
@@ -80,7 +81,7 @@ glab api projects/:id/merge_requests/<mr-iid>/discussions/<discussion-id>/notes 
 
 **New inline thread**: POST to `projects/:id/merge_requests/<mr-iid>/discussions` with JSON (`glab api --method POST ... --input -`). Set `body` and `position` with `position_type: "text"`, `base_sha`, `start_sha`, and `head_sha` from the reviewed MR's `diff_refs`, and both `old_path` and `new_path`. Set `new_line` for an added line or `old_line` for a removed line.
 
-**Resolve a verified fixed thread**:
+**Resolve or reopen a thread** (`resolved=false` to reopen):
 ```
 glab api --method PUT projects/:id/merge_requests/<mr-iid>/discussions/<discussion-id> -F resolved=true
 ```
@@ -94,7 +95,7 @@ Only relevant when this repo's PRs are wired into Linear's diff-review surface (
 1. `mcp__linear__get_diff` - look up the exact selected PR by its code-host URL and verify the returned project and number.
 2. `mcp__linear__get_diff_threads` - fetch all threads on that diff, with replies, `resolvedAt`, and anchors. Check the response for incomplete history.
 3. `mcp__linear__save_diff_comment` - for a reply, pass the top-level comment's Linear ID as `parentId`, not `externalThreadId`. For a new finding, pass `urlOrId` and a validated current diff-hunk `anchor` instead of `parentId`. If the current anchor cannot be established, report the finding without posting.
-4. `mcp__linear__resolve_diff_thread` - for a verified fixed thread, pass the top-level comment's Linear ID as `threadId` and `resolved: true`. `address-pr-comments` never calls this tool.
+4. `mcp__linear__resolve_diff_thread` - pass the top-level comment's Linear ID as `threadId` and `resolved: true` to resolve or `resolved: false` to reopen. `address-pr-comments` never calls this tool.
 
 **Commit link format:** same as wherever the underlying code host is (GitHub/GitLab) - Linear diffs mirror a real PR/MR, they don't replace it.
 
