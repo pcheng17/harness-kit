@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review the changes since a fixed point (commit, branch, tag, merge-base, or PR) along three axes - Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating ticket/spec asked for?), and Correctness (does the code work?). Runs each axis in a parallel sub-agent, verifies the findings, and reports the axes side by side. Use for a branch, work-in-progress changes, "review since X", or a PR review or re-review.
+description: Review the changes since a fixed point (commit, branch, tag, merge-base, or PR) along three axes - Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating ticket/spec asked for?), and Correctness (does the code work?). Runs each axis in a parallel sub-agent, verifies the findings, and reports the axes side by side. Use for a branch, work-in-progress changes, "review since X", or a PR review or re-review. Reports by default; publishes thread updates when explicitly invoked for a named PR/MR or asked to publish.
 ---
 
 Three-axis review of the diff between the working state and a fixed point:
@@ -13,7 +13,7 @@ Each axis runs as a **parallel sub-agent** so they don't pollute each other's co
 
 Your **caller** is whoever gave you this work: the user, or the agent that briefed you. If you can't ask them mid-task, end your turn with the question.
 
-A PR/MR review is stateful: use its thread history to verify past fixes, follow up on work still needed, and post distinct new findings. Publish thread updates for PR/MR reviews unless the caller requests report-only or read-only. Reviews of local changes or a bare ref are report-only.
+Use PR/MR thread history to verify past fixes, follow up on work still needed, and identify distinct new findings. Publish thread updates only if the caller explicitly invokes this skill for a named PR/MR or explicitly asks to publish updates on the selected PR/MR. A request for a review or opinion alone, including when the skill is model-selected or called by another agent, does not authorize publication. Report-only or read-only instructions override publication.
 
 ## Process
 
@@ -22,15 +22,16 @@ A PR/MR review is stateful: use its thread history to verify past fixes, follow 
 Run `git fetch` first so remote refs are current, then resolve the fixed point from what your caller said:
 
 - **A ref** (commit SHA, branch, tag, `main`, `HEAD~5`) - use it as given.
-- **A PR/MR** (number or link) - look up its base branch, head branch, head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`; if the current branch isn't the head branch, check it out first (`gh pr checkout <n>`), stopping if the working tree has uncommitted changes. Verify PR/MR threads against a clean checkout of the published head SHA, even in report-only mode. If the checkout is behind, fast-forward it to the published head. If the SHA cannot be reviewed without disturbing local work or violating the caller's constraints, stop rather than drawing conclusions about the PR/MR from local-only changes.
-- **Nothing** - if the current branch has an open PR/MR, treat it as named and use the bullet above; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). State the choice in the report.
+- **A PR/MR** (number or link) - look up its base branch, head branch, published head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`.
+- **Nothing** - use the current branch's open PR/MR to find the base, if any; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Treat an inferred PR/MR as report-only unless the caller explicitly asks to publish. State the choice in the report.
 
-Then choose the diff command:
+Then choose the review target and diff:
 
-- **Clean working tree** (`git status --porcelain` empty): `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base).
-- **Dirty working tree**: `git diff $(git merge-base <fixed-point> HEAD)`, which adds staged and unstaged changes to the committed ones. List untracked files with `git ls-files --others --exclude-standard` beside the diff command so reviewers read them whole. Note in the report that uncommitted work was included.
+- **Published PR/MR**: use `git diff <fixed-point>...<published-head-sha>`. Reviewers and verifiers must read files and run checks from a clean checkout of that exact SHA, even in report-only mode. Check out the PR/MR branch or fast-forward it only if this leaves local work undisturbed. If the caller named the PR/MR or asked to publish and you cannot use that SHA safely, stop. An inferred PR/MR with differing local work falls back to a local review, with no proposed or published thread dispositions.
+- **Local, clean tree**: use `git diff <fixed-point>...HEAD`.
+- **Local, dirty tree**: use `git diff $(git merge-base <fixed-point> HEAD)`, which adds staged and unstaged changes to the committed ones. List untracked files with `git ls-files --others --exclude-standard` beside the diff command so reviewers read them whole. Note in the report that uncommitted work was included.
 
-Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Note the commits with `git log <fixed-point>..<published-head-sha> --oneline` for a published PR/MR and `git log <fixed-point>..HEAD --oneline` for a local review.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`). An empty diff (including untracked files) stops a local review. On a PR/MR, still check existing threads: a change may have been removed entirely.
 
@@ -45,7 +46,7 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask your caller where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-When step 1 resolved a PR/MR (named or defaulted), fetch every review thread with its full history, resolved state, and anchor state. Use [REVIEW-THREADS.md](../address-pr-comments/REVIEW-THREADS.md) and the host selection in step 0 of [address-pr-comments](../address-pr-comments/SKILL.md). Do this on the first review and every re-review; the thread history, not the prior conversation, is the handoff.
+When step 1 selected a published PR/MR as the review target, fetch every review thread with its full history, resolved state, and anchor state. Use [REVIEW-THREADS.md](../address-pr-comments/REVIEW-THREADS.md) and the host selection in step 0 of [address-pr-comments](../address-pr-comments/SKILL.md). Do this on the first review and every re-review; the thread history, not the prior conversation, is the handoff.
 
 ### 3. Identify the standards sources
 
