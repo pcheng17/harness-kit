@@ -92,9 +92,11 @@ The Standards axis also carries the **lowered-bar check**. An agent facing a red
 
 ### 4. Spawn the sub-agents in parallel
 
-Spawn every sub-agent (Standards, Spec, Correctness, and Verification when the addendum calls for it) in the same turn so they run concurrently, not one after the other.
+Before spawning, save the full output of the diff command from step 1 with color disabled. Use a dedicated scratch directory outside the checkout (`mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX"` or a harness-provided scratch directory shared with the children). Give each child the diff file's absolute path. If a child cannot read that path, give it the full saved diff as text instead.
 
-Give each reviewer the diff command, the commit list, the untracked-file list, and its sources, and tell it to read the full touched files and their callers wherever a finding depends on code outside the hunk. Never pass the author's account of the work: a reviewer handed conclusions tends to validate them.
+Give each reviewer the diff command, the commit list, the untracked-file list, and its sources. The saved diff and the listed untracked files together define the review scope. Tell reviewers to read each untracked file in full and to read the full touched files and their callers wherever a finding depends on code outside the hunk. Never pass the author's account of the work: a reviewer handed conclusions tends to validate them.
+
+Spawn every sub-agent (Standards, Spec, Correctness, and Verification when the addendum calls for it) in the same turn so they run concurrently, not one after the other. Use the reviewed checkout as their working directory.
 
 Every reviewer brief also carries these shared rules:
 
@@ -123,12 +125,12 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 **Verification sub-agent** - only when the addendum has a Verification section. Include:
 
-- The addendum's Verification section in full, and the diff command.
+- The addendum's Verification section in full and the diff command, along with the saved diff as described above.
 - The brief: "Run each command in order from the repository root. Report pass or fail per command; on a failure, quote the first relevant lines of output and stop. Facts only, no review commentary. Under 200 words."
 
 ### 5. Verify the findings
 
-Spawn one fresh verifier per axis that returned findings, all in the same turn. Give each the diff command, the untracked-file list, that axis's sources (the spec for Spec, the standards files for Standards), and the axis's findings - not the reviewer's reasoning beyond each finding itself. Standards findings that are judgement calls and mechanical-check lines go through unverified; send only the rest.
+Spawn one fresh verifier per axis that returned findings, all in the same turn. Give each the same saved diff as in step 4, the diff command, the untracked-file list, that axis's sources (the spec for Spec, the standards files for Standards), and the axis's findings - not the reviewer's reasoning beyond each finding itself. Standards findings that are judgement calls and mechanical-check lines go through unverified; send only the rest.
 
 The brief: step 4's scratch rule, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle). Stay under <word cap> words." (The same cap as the reviewers.)
 
@@ -150,6 +152,8 @@ Post one thread for each distinct new verified finding that has a valid diff anc
 For report-only or read-only reviews, report these dispositions without writing to the platform. Otherwise re-fetch the PR head and thread history before posting: if the head changed, re-review before publishing; if a thread changed, reconcile it against the latest replies and resolution state. Use the platform mechanics from step 2 and report only updates that succeeded. Stop before blindly retrying a failed write: check the latest thread state for an already-applied update.
 
 ### 7. Aggregate
+
+Once all sub-agents finish, remove the diff file and the temporary directory you created for it. Do this even if no findings needed verification.
 
 Present the reports under `## Standards`, `## Spec`, and `## Correctness` headings, verbatim or lightly cleaned, with step 5's verdicts applied. Do **not** merge or rerank findings across axes - the axes are deliberately separate (see _Why separate axes_). When the verification sub-agent ran, add its report under `## Verification`: it is a gate, not another axis - it states what ran and what failed, and carries no judgement to rerank.
 
