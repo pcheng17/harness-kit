@@ -18,7 +18,7 @@ git pull --ff-only
 uv run harness-kit install
 ```
 
-The repository policy provides complete defaults. To customize an individual agent, or choose which harnesses and components a bare `install` deploys, on one machine, create `$XDG_CONFIG_HOME/harness-kit/config.toml` (or `~/.config/harness-kit/config.toml` when `XDG_CONFIG_HOME` is unset) manually. Reload active harnesses afterward, for example `/reload` in Pi.
+The repository policy provides complete defaults. To customize an individual agent, or choose which harnesses and components a bare `install` deploys, on one machine, copy [`config.example.toml`](config.example.toml) to `$XDG_CONFIG_HOME/harness-kit/config.toml` (or `~/.config/harness-kit/config.toml` when `XDG_CONFIG_HOME` is unset) and edit it. Reload active harnesses afterward, for example `/reload` in Pi.
 
 ### Pi content and extensions
 

@@ -1405,6 +1405,11 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(everything.returncode, 0, everything.stderr)
         self.assertIn(str(self.path / "home/.pi/agent/AGENTS.md"), everything.stdout)
 
+    def test_example_machine_config_is_valid(self) -> None:
+        self.write_machine_policy((self.project / "config.example.toml").read_text())
+        result = invoke(self.sandbox, "preview")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_machine_install_table_rejects_invalid_values(self) -> None:
         for text, message in (
             ('install = "claude"\n', "install must be a table"),

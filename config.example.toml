@@ -1,0 +1,23 @@
+# Example machine config for harness-kit.
+#
+# Copy to $XDG_CONFIG_HOME/harness-kit/config.toml (or ~/.config/harness-kit/config.toml)
+# and keep only what this machine needs. Every table and key is optional; anything
+# omitted falls back to the checked-in config.toml and the full install selection.
+
+# What a bare `uv run harness-kit install` (and preview and check) deploys.
+# Values match --harness and --component; a flag on the command line replaces its key.
+[install]
+harnesses = ["claude", "codex"]  # or any of "claude", "pi", "codex", "all"
+components = ["skills", "agents", "instructions", "statusline"]  # plus "extensions" (Pi only)
+
+# Per-agent overrides, as [agents.<agent>.<harness>] with model and/or effort.
+# Agents are the names under content/agents/; harnesses are claude, pi, and codex.
+[agents.builder.claude]
+model = "claude-opus-5-5"
+effort = "high"
+
+# Pi model IDs are "provider/model"; use a provider this machine's Pi has
+# (see `pi --list-models`).
+[agents.scout.pi]
+model = "llm-gateway/gpt-6-luna"
+effort = "low"
