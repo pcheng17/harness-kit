@@ -18,7 +18,7 @@ git pull --ff-only
 uv run harness-kit install
 ```
 
-The repository policy provides complete defaults. To customize an individual agent on one machine, create `$XDG_CONFIG_HOME/harness-kit/config.toml` (or `~/.config/harness-kit/config.toml` when `XDG_CONFIG_HOME` is unset) manually. Reload active harnesses afterward, for example `/reload` in Pi.
+The repository policy provides complete defaults. To customize an individual agent, or choose which harnesses and components a bare `install` deploys, on one machine, create `$XDG_CONFIG_HOME/harness-kit/config.toml` (or `~/.config/harness-kit/config.toml` when `XDG_CONFIG_HOME` is unset) manually. Reload active harnesses afterward, for example `/reload` in Pi.
 
 ### Pi content and extensions
 
@@ -44,11 +44,11 @@ Your rendered agents are usable by [`pi-subagents`](https://github.com/nicobailo
 
 ## Commands
 
-- `uv run harness-kit preview [--harness claude|pi|codex|all] [--component NAME]` prints the desired deployment without changing anything.
-- `uv run harness-kit install [--harness claude|pi|codex|all] [--component NAME]` renders selected agents, deploys links, and registers selected Pi packages. Conflicts are never replaced; old or non-selected links must be removed manually.
-- `uv run harness-kit check [--harness claude|pi|codex|all] [--component NAME]` validates selected content and reports drift without mutating anything.
+- `uv run harness-kit preview [--harness NAME] [--component NAME]` prints the desired deployment without changing anything.
+- `uv run harness-kit install [--harness NAME] [--component NAME]` renders selected agents, deploys links, and registers selected Pi packages. Conflicts are never replaced; old or non-selected links must be removed manually.
+- `uv run harness-kit check [--harness NAME] [--component NAME]` validates selected content and reports drift without mutating anything.
 
-Components are `skills`, `agents`, `instructions`, `statusline` (Claude only), and `extensions` (Pi only). `--component` is repeatable; omit it to install every component for the selected harnesses. Skills-only operations link canonical skill directories directly (without rendering agents or running external harness commands). For example, install shared Pi/Codex skills with `uv run harness-kit install --harness codex --component skills`, or Claude agents and instructions with `uv run harness-kit install --harness claude --component agents --component instructions`.
+Harnesses are `claude`, `pi`, `codex`, and `all`. Components are `skills`, `agents`, `instructions`, `statusline` (Claude only), and `extensions` (Pi only). Both flags are repeatable. When a flag is omitted, the machine config's `[install]` table supplies it (see [Machine install selection](#machine-install-selection)); otherwise every harness and every component for the selected harnesses is used. Skills-only operations link canonical skill directories directly (without rendering agents or running external harness commands). For example, install shared Pi/Codex skills with `uv run harness-kit install --harness codex --component skills`, or Claude agents and instructions with `uv run harness-kit install --harness claude --component agents --component instructions`.
 
 ### Agent installation by harness
 
@@ -92,7 +92,7 @@ Each `content/agents/*/agent.toml` declares only `name`, `description`, and tool
 
 Checked-in `config.toml` supplies a concrete `model` and `effort` for every agent and each of Claude, Pi, and Codex. Missing defaults are invalid. The renderer translates `effort` to Claude `effort`, Pi `thinking`, and Codex `model_reasoning_effort`.
 
-An optional `$XDG_CONFIG_HOME/harness-kit/config.toml` (falling back to `~/.config/harness-kit/config.toml`) is a partial override over those defaults. It may contain only known agents, known harnesses, and non-empty single-line string `model` and `effort` values:
+An optional `$XDG_CONFIG_HOME/harness-kit/config.toml` (falling back to `~/.config/harness-kit/config.toml`) is a partial override over those defaults. Its `agents` tables may contain only known agents, known harnesses, and non-empty single-line string `model` and `effort` values:
 
 ```toml
 [agents.researcher.pi]
@@ -105,3 +105,15 @@ effort = "high"
 ```
 
 Machine values take precedence over checked-in defaults; omitted values retain the checked-in value. Existing machine `policy.toml` files must be renamed to `config.toml`; the old name is not read. Model tiers, provider routing, and configurable tool mappings are not supported.
+
+### Machine install selection
+
+The same machine config may contain an `[install]` table so a bare `uv run harness-kit install` (and `preview` and `check`) deploys what that machine needs:
+
+```toml
+[install]
+harnesses = ["claude", "codex"]
+components = ["skills", "agents", "instructions", "statusline"]
+```
+
+Both keys are optional non-empty lists using the `--harness` and `--component` values. A key that is set is used only when its flag is omitted; any `--harness` or `--component` on the command line replaces the configured list for that run. Components that do not apply to a selected harness are skipped, as with the flags.

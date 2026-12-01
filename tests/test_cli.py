@@ -1368,6 +1368,59 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("unknown top-level setting 'tools'", result.stderr)
 
+    def test_machine_install_table_selects_harnesses_and_components(self) -> None:
+        self.write_machine_policy('[install]\nharnesses = ["claude", "codex"]\ncomponents = ["instructions"]\n')
+        result = invoke(self.sandbox, "install")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        home = self.path / "home"
+        self.assertTrue((home / ".claude/CLAUDE.md").is_symlink())
+        self.assertTrue((home / "codex-home/AGENTS.md").is_symlink())
+        self.assertFalse((home / ".pi/agent/AGENTS.md").exists())
+        self.assertFalse((home / ".claude/skills").exists())
+        self.assertFalse((self.project / ".generated").exists())
+        check = invoke(self.sandbox, "check")
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_command_line_selection_overrides_machine_install_table(self) -> None:
+        self.write_machine_policy('[install]\nharnesses = ["codex"]\ncomponents = ["agents"]\n')
+        result = invoke(self.sandbox, "install", "--harness", "claude", "--harness", "pi", "--component", "instructions")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        home = self.path / "home"
+        self.assertTrue((home / ".claude/CLAUDE.md").is_symlink())
+        self.assertTrue((home / ".pi/agent/AGENTS.md").is_symlink())
+        self.assertFalse((home / "codex-home").exists())
+        self.assertFalse((self.project / ".generated").exists())
+
+    def test_machine_install_table_applies_per_flag(self) -> None:
+        self.write_machine_policy('[install]\nharnesses = ["claude", "codex"]\ncomponents = ["instructions"]\n')
+        result = invoke(self.sandbox, "install", "--component", "agents")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(path.name for path in (self.project / ".generated").iterdir()), ["claude", "codex"])
+        self.assertTrue((self.path / "home/.claude/agents/scout.md").is_symlink())
+        self.assertTrue((self.path / "home/codex-home/agents/scout.toml").is_symlink())
+        self.assertFalse((self.path / "home/.claude/CLAUDE.md").exists())
+        check = invoke(self.sandbox, "check", "--component", "agents")
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        everything = invoke(self.sandbox, "preview", "--harness", "all")
+        self.assertEqual(everything.returncode, 0, everything.stderr)
+        self.assertIn(str(self.path / "home/.pi/agent/AGENTS.md"), everything.stdout)
+
+    def test_machine_install_table_rejects_invalid_values(self) -> None:
+        for text, message in (
+            ('install = "claude"\n', "install must be a table"),
+            ('agents = "claude"\n', "agents must be a table"),
+            ('[install]\nharness = ["claude"]\n', "install: unknown setting 'harness'"),
+            ('[install]\nharnesses = []\n', "install.harnesses must be a non-empty list of strings"),
+            ('[install]\ncomponents = "skills"\n', "install.components must be a non-empty list of strings"),
+            ('[install]\nharnesses = ["vim"]\n', "install.harnesses: unknown value 'vim'"),
+            ('[install]\ncomponents = ["skills", "themes"]\n', "install.components: unknown value 'themes'"),
+        ):
+            with self.subTest(text=text):
+                self.write_machine_policy(text)
+                result = invoke(self.sandbox, "preview", "--harness", "claude", "--component", "skills")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
+
     def test_machine_policy_quotes_yaml_significant_values(self) -> None:
         self.write_machine_policy('[agents.scout.pi]\nmodel = "*undefined_alias"\neffort = "true"\n')
         result = invoke(self.sandbox, "install", "--harness", "pi", "--component", "agents")

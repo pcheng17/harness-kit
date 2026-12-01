@@ -98,18 +98,46 @@ def machine_policy_path() -> Path:
     return root / "harness-kit/config.toml"
 
 
-def load_machine_policy() -> dict[str, Any]:
+def load_machine_config() -> dict[str, Any]:
     path = machine_policy_path()
     if not path.exists() and not path.is_symlink():
         return {}
-    policy = load_toml(path)
-    unknown = sorted(set(policy) - {"agents"})
+    config = load_toml(path)
+    unknown = sorted(set(config) - {"agents", "install"})
     if unknown:
         raise KitError(f"{path}: unknown top-level setting {unknown[0]!r}")
-    agents = policy.get("agents", {})
-    if not isinstance(agents, dict):
+    if not isinstance(config.get("agents", {}), dict):
         raise KitError(f"{path}: agents must be a table")
-    return agents
+    return config
+
+
+def load_machine_policy() -> dict[str, Any]:
+    return load_machine_config().get("agents", {})
+
+
+def load_machine_selection() -> dict[str, frozenset[str]]:
+    """Default --harness and --component values from the machine config's install table."""
+    path = machine_policy_path()
+    table = load_machine_config().get("install", {})
+    if not isinstance(table, dict):
+        raise KitError(f"{path}: install must be a table")
+    choices = {"harnesses": ("all", *HARNESSES), "components": COMPONENT_CHOICES}
+    unknown = sorted(set(table) - set(choices))
+    if unknown:
+        raise KitError(f"{path}: install: unknown setting {unknown[0]!r}")
+    selection: dict[str, frozenset[str]] = {}
+    for key, values in table.items():
+        if not isinstance(values, list) or not values or not all(isinstance(value, str) for value in values):
+            raise KitError(f"{path}: install.{key} must be a non-empty list of strings")
+        invalid = [value for value in values if value not in choices[key]]
+        if invalid:
+            raise KitError(f"{path}: install.{key}: unknown value {invalid[0]!r}")
+        selection[key] = frozenset(values)
+    return selection
+
+
+def resolve_harnesses(values: frozenset[str]) -> frozenset[str]:
+    return frozenset(HARNESSES) if "all" in values else values
 
 
 def validate_policy_value(value: Any, location: str) -> None:
@@ -161,10 +189,10 @@ def merge_machine_policy(policy: dict[str, Any], overrides: dict[str, Any]) -> d
     return merged
 
 
-def load_catalog(harness: str, components: frozenset[str]) -> tuple[dict[str, Any], list[Agent]]:
+def load_catalog(harnesses: frozenset[str], components: frozenset[str]) -> tuple[dict[str, Any], list[Agent]]:
     if "instructions" in components and not COMMON_INSTRUCTIONS.is_file():
         raise KitError(f"missing common instructions: {COMMON_INSTRUCTIONS}")
-    if "statusline" in components and harness in ("all", "claude") and not CLAUDE_STATUSLINE.is_file():
+    if "statusline" in components and "claude" in harnesses and not CLAUDE_STATUSLINE.is_file():
         raise KitError(f"missing Claude status line script: {CLAUDE_STATUSLINE}")
     if "agents" not in components:
         return {}, []
@@ -229,10 +257,10 @@ def yaml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=True)
 
 
-def render(policy: dict[str, Any], agents: list[Agent], harness: str) -> dict[Path, str]:
+def render(policy: dict[str, Any], agents: list[Agent], harnesses: frozenset[str]) -> dict[Path, str]:
     files: dict[Path, str] = {}
     for agent in agents:
-        if harness in ("all", "codex"):
+        if "codex" in harnesses:
             settings = policy["agents"][agent.name]["codex"]
             codex = "\n".join((
                 f"name = {toml_string(agent.name)}",
@@ -243,7 +271,7 @@ def render(policy: dict[str, Any], agents: list[Agent], harness: str) -> dict[Pa
                 "",
             ))
             files[GENERATED / "codex/agents" / f"{agent.name}.toml"] = codex
-        if harness in ("all", "claude"):
+        if "claude" in harnesses:
             settings = policy["agents"][agent.name]["claude"]
             claude = [
                 "---", f"name: {agent.name}", f"description: {yaml_string(agent.description)}",
@@ -253,7 +281,7 @@ def render(policy: dict[str, Any], agents: list[Agent], harness: str) -> dict[Pa
             ]
             claude.extend(["---", "", agent.prompt.rstrip(), ""])
             files[GENERATED / "claude/agents" / f"{agent.name}.md"] = "\n".join(claude)
-        if harness in ("all", "pi"):
+        if "pi" in harnesses:
             settings = policy["agents"][agent.name]["pi"]
             pi = [
                 "---", f"name: {agent.name}", f"description: {yaml_string(agent.description)}",
@@ -283,8 +311,8 @@ def validate_generated_destination(destination: Path) -> None:
             raise KitError(f"refusing non-directory generated ancestor: {current}")
 
 
-def materialize(files: dict[Path, str], harness: str) -> None:
-    selected_harnesses = [selected for selected in HARNESSES if harness in ("all", selected)]
+def materialize(files: dict[Path, str], harnesses: frozenset[str]) -> None:
+    selected_harnesses = [selected for selected in HARNESSES if selected in harnesses]
     # Preflight every selected tree before creating any replacement or output.
     # In particular, mkdir/rename must never follow a symlinked .generated.
     destinations = {selected: GENERATED / selected for selected in selected_harnesses}
@@ -362,10 +390,10 @@ def shared_skill_links(user_home: Path) -> list[Link]:
     ]
 
 
-def desired_links(harness: str, agents: list[Agent], components: frozenset[str]) -> list[Link]:
+def desired_links(harnesses: frozenset[str], agents: list[Agent], components: frozenset[str]) -> list[Link]:
     user_home = home()
     links: list[Link] = []
-    if harness in ("all", "codex"):
+    if "codex" in harnesses:
         if "instructions" in components:
             destination_root = codex_home()
             links.append(Link(destination_root / "AGENTS.md", COMMON_INSTRUCTIONS))
@@ -374,7 +402,7 @@ def desired_links(harness: str, agents: list[Agent], components: frozenset[str])
             for agent in agents:
                 agent_file = GENERATED / "codex/agents" / f"{agent.name}.toml"
                 links.append(Link(destination_root / agent_file.name, agent_file))
-    if harness in ("all", "claude"):
+    if "claude" in harnesses:
         if "instructions" in components:
             links.append(Link(user_home / ".claude/CLAUDE.md", COMMON_INSTRUCTIONS))
         if "agents" in components:
@@ -387,11 +415,11 @@ def desired_links(harness: str, agents: list[Agent], components: frozenset[str])
                     links.append(Link(user_home / ".claude/skills" / skill.name, skill))
         if "statusline" in components:
             links.append(Link(user_home / ".claude/statusline.sh", CLAUDE_STATUSLINE))
-    if harness in ("all", "pi", "codex"):
+    if harnesses & {"pi", "codex"}:
         # Pi and Codex intentionally consume the same user-level skill links.
         if "skills" in components:
             links.extend(shared_skill_links(user_home))
-    if harness in ("all", "pi"):
+    if "pi" in harnesses:
         if "instructions" in components:
             links.extend((
                 Link(user_home / ".agents/AGENTS.md", COMMON_INSTRUCTIONS),
@@ -439,9 +467,9 @@ def validate_operation_preconditions(operation: Operation) -> None:
             raise KitError(f"refusing to create substituted destination: {path}")
 
 
-def link_operations(harness: str, agents: list[Agent], components: frozenset[str]) -> list[Operation]:
+def link_operations(harnesses: frozenset[str], agents: list[Agent], components: frozenset[str]) -> list[Operation]:
     operations: list[Operation] = []
-    for link in desired_links(harness, agents, components):
+    for link in desired_links(harnesses, agents, components):
         validate_managed_ancestors(link.destination)
         current = link_target(link.destination)
         if not link.destination.exists() and not link.destination.is_symlink():
@@ -506,13 +534,13 @@ def pi_package_operations(components: frozenset[str]) -> tuple[list[Operation], 
     return content, extensions
 
 
-def statusline_hints(harness: str, components: frozenset[str]) -> list[str]:
+def statusline_hints(harnesses: frozenset[str], components: frozenset[str]) -> list[str]:
     """Explain why Claude is not using the status line; empty when it is.
 
     Claude's settings are only ever read here, so a symlink is followed and an
     unreadable file degrades to "not configured" instead of aborting.
     """
-    if harness not in ("all", "claude") or "statusline" not in components:
+    if "claude" not in harnesses or "statusline" not in components:
         return []
     user_home = home()
     path = user_home / ".claude/settings.json"
@@ -535,17 +563,17 @@ def statusline_hints(harness: str, components: frozenset[str]) -> list[str]:
     return [*hints, STATUSLINE_HINT]
 
 
-def install_plan(harness: str, agents: list[Agent], components: frozenset[str]) -> list[Operation]:
+def install_plan(harnesses: frozenset[str], agents: list[Agent], components: frozenset[str]) -> list[Operation]:
     """The ordered install plan: content first, then third-party extensions."""
     pi_content, pi_extensions = [], []
-    if harness in ("all", "pi") and components.intersection(("agents", "extensions")):
+    if "pi" in harnesses and components.intersection(("agents", "extensions")):
         pi_content, pi_extensions = pi_package_operations(components)
     operations: list[Operation] = []
     if "agents" in components:
-        generated_paths = [GENERATED / selected / "agents" for selected in HARNESSES if harness in ("all", selected)]
+        generated_paths = [GENERATED / selected / "agents" for selected in HARNESSES if selected in harnesses]
         operations.append(Operation("render", f"generate selected agent trees at {', '.join(map(str, generated_paths))}"))
     operations.extend(pi_content)
-    operations.extend(link_operations(harness, agents, components))
+    operations.extend(link_operations(harnesses, agents, components))
     operations.extend(pi_extensions)
     return operations
 
@@ -562,19 +590,19 @@ def print_plan(operations: list[Operation]) -> None:
             print(f"{action:12} {operation.detail}")
 
 
-def validate_generated_trees(harness: str) -> None:
+def validate_generated_trees(harnesses: frozenset[str]) -> None:
     """Reject selected generated trees that could redirect reads or writes."""
     for selected in HARNESSES:
-        if harness in ("all", selected):
+        if selected in harnesses:
             validate_generated_destination(GENERATED / selected / "agents")
 
 
-def verify_generated(files: dict[Path, str], harness: str) -> bool:
-    validate_generated_trees(harness)
+def verify_generated(files: dict[Path, str], harnesses: frozenset[str]) -> bool:
+    validate_generated_trees(harnesses)
     if not all(path.is_file() and not path.is_symlink() and path.read_text() == content for path, content in files.items()):
         return False
     for selected in HARNESSES:
-        if harness in ("all", selected):
+        if selected in harnesses:
             root = GENERATED / selected
             expected = {path for path in files if path.is_relative_to(root)}
             extension = "*.toml" if selected == "codex" else "*.md"
@@ -593,19 +621,19 @@ def run(command: list[str]) -> None:
         raise KitError(f"external command failed ({error.returncode}): {' '.join(command)}") from error
 
 
-def install(harness: str, components: frozenset[str]) -> int:
-    policy, agents = load_catalog(harness, components)
-    files = render(policy, agents, harness) if agents else {}
-    operations = install_plan(harness, agents, components)
+def install(harnesses: frozenset[str], components: frozenset[str]) -> int:
+    policy, agents = load_catalog(harnesses, components)
+    files = render(policy, agents, harnesses) if agents else {}
+    operations = install_plan(harnesses, agents, components)
     print_plan(operations)
-    for hint in statusline_hints(harness, components):
+    for hint in statusline_hints(harnesses, components):
         print(hint)
     if any(operation.action == "conflict" for operation in operations):
         raise KitError("refusing to overwrite unmanaged destinations")
     extension_failures: list[str] = []
     for operation in operations:
         if operation.action == "render":
-            materialize(files, harness)
+            materialize(files, harnesses)
         elif operation.action == "pi install":
             assert operation.source is not None
             read_pi_settings(pi_settings_path())
@@ -632,12 +660,12 @@ def install(harness: str, components: frozenset[str]) -> int:
     return 0
 
 
-def check(harness: str, components: frozenset[str]) -> int:
-    policy, agents = load_catalog(harness, components)
-    files = render(policy, agents, harness) if agents else {}
-    operations = [operation for operation in install_plan(harness, agents, components) if operation.action != "render"]
-    drift = ("agents" in components and not verify_generated(files, harness)) or any(operation.action != "noop" for operation in operations)
-    hints = statusline_hints(harness, components)
+def check(harnesses: frozenset[str], components: frozenset[str]) -> int:
+    policy, agents = load_catalog(harnesses, components)
+    files = render(policy, agents, harnesses) if agents else {}
+    operations = [operation for operation in install_plan(harnesses, agents, components) if operation.action != "render"]
+    drift = ("agents" in components and not verify_generated(files, harnesses)) or any(operation.action != "noop" for operation in operations)
+    hints = statusline_hints(harnesses, components)
     drift = drift or bool(hints)
     if drift:
         print("harness-kit is valid but not converged; run: uv run harness-kit install")
@@ -664,26 +692,34 @@ def main(argv: list[str] | None = None) -> int:
     subcommands = parser.add_subparsers(dest="command", required=True, metavar="{preview,install,check}")
     for command in ("preview", "install", "check"):
         item = subcommands.add_parser(command, help=COMMAND_HELP[command], description=COMMAND_HELP[command])
-        item.add_argument("--harness", choices=("all", *HARNESSES), default="all", help="limit to this harness (default: all)")
-        item.add_argument("--component", action="append", choices=COMPONENT_CHOICES, help="deploy only this component (repeatable)")
+        item.add_argument(
+            "--harness", action="append", choices=("all", *HARNESSES),
+            help="limit to this harness (repeatable; default: install.harnesses from the machine config, else all)",
+        )
+        item.add_argument(
+            "--component", action="append", choices=COMPONENT_CHOICES,
+            help="deploy only this component (repeatable; default: install.components from the machine config, else all)",
+        )
     args = parser.parse_args(argv)
     try:
-        components = frozenset(args.component) if args.component else COMPONENTS
+        selection = load_machine_selection()
+        harnesses = resolve_harnesses(frozenset(args.harness) if args.harness else selection.get("harnesses", frozenset({"all"})))
+        components = frozenset(args.component) if args.component else selection.get("components", COMPONENTS)
         if args.command == "preview":
-            policy, agents = load_catalog(args.harness, components)
+            policy, agents = load_catalog(harnesses, components)
             # Render validation is intentionally performed without writing output.
             if agents:
-                render(policy, agents, args.harness)
+                render(policy, agents, harnesses)
                 if "agents" in components:
-                    validate_generated_trees(args.harness)
-            operations = install_plan(args.harness, agents, components)
+                    validate_generated_trees(harnesses)
+            operations = install_plan(harnesses, agents, components)
             print_plan(operations)
-            for hint in statusline_hints(args.harness, components):
+            for hint in statusline_hints(harnesses, components):
                 print(hint)
             return 2 if any(operation.action == "conflict" for operation in operations) else 0
         if args.command == "install":
-            return install(args.harness, components)
-        return check(args.harness, components)
+            return install(harnesses, components)
+        return check(harnesses, components)
     except KitError as error:
         print(f"harness-kit: {error}", file=sys.stderr)
         return 2
