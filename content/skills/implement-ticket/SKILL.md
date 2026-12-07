@@ -27,7 +27,7 @@ Work in a separate worktree on a branch named after the ticket, for example `<nu
 
 ### 4. Implement
 
-Follow the `implement` skill (`../implement/SKILL.md`) with the ticket, spec, and the criteria from step 2. Pass its questions, seam confirmation included, to the user. It commits its save points to this branch. This step is done when its report shows evidence for every acceptance criterion and a green full suite.
+Follow the `implement` skill (`../implement/SKILL.md`) with the ticket, spec, and the criteria from step 2. Pass its questions, seam confirmation included, to the user. It commits its save points to this branch. This step is done when its report shows a green full suite and evidence for every acceptance criterion it could check. When the report lists a criterion as unverified, tell your caller why it can't be checked here, and carry it into the step 8 report.
 
 ### 5. Review once
 
@@ -51,7 +51,7 @@ Report these items.
 
 - The PR link, or that you opened none.
 - What changed, and the evidence for each acceptance criterion.
-- Deviations from the ticket or spec, unresolved findings, and blockers.
+- Deviations from the ticket or spec, unverified criteria, unresolved findings, and blockers.
 - The **Noticed, not touched** list, if any.
 - That you parked the slot. `wt.sh take <branch>` resumes it and `wt.sh prune` reclaims disk.
 - A suggestion to run `/retro` if the session felt bumpy.
