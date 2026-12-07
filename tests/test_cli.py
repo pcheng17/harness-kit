@@ -186,7 +186,7 @@ class HarnessKitTests(unittest.TestCase):
         result = invoke(self.sandbox, "install", "--harness", "claude", "--component", "instructions")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(historical.is_symlink())
-        self.assertEqual(historical.resolve(), target)
+        self.assertEqual(historical.resolve(), target.resolve())
 
     def test_symlinked_historical_state_ancestor_is_ignored_and_preserved(self) -> None:
         state_root = self.path / "home/.local/state"
@@ -197,7 +197,7 @@ class HarnessKitTests(unittest.TestCase):
         result = invoke(self.sandbox, "install", "--harness", "claude", "--component", "instructions")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(state_root.is_symlink())
-        self.assertEqual(state_root.resolve(), outside)
+        self.assertEqual(state_root.resolve(), outside.resolve())
 
     def test_preview_is_read_only(self) -> None:
         result = invoke(self.sandbox, "preview")
@@ -229,10 +229,10 @@ class HarnessKitTests(unittest.TestCase):
         common = self.project / "content/instructions/AGENTS.md"
         for destination in (home / ".claude/CLAUDE.md", home / ".agents/AGENTS.md", home / ".pi/agent/AGENTS.md"):
             self.assertTrue(destination.is_symlink(), destination)
-            self.assertEqual(destination.resolve(), common)
+            self.assertEqual(destination.resolve(), common.resolve())
         commands = (self.path / "commands").read_text().splitlines()
         self.assertEqual(len(commands), 1 + len(PI_EXTENSIONS))
-        self.assertTrue(all(line.startswith(f"{self.project}|") for line in commands), commands)
+        self.assertTrue(all(line.startswith(f"{self.project.resolve()}|") for line in commands), commands)
         second = invoke(self.sandbox, "install")
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertIn("[NOOP]", second.stdout)
@@ -264,7 +264,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         destination = self.path / "home/.agents/skills/code-review"
         self.assertTrue(destination.is_symlink())
-        self.assertEqual(destination.resolve(), self.project / "content/skills/code-review")
+        self.assertEqual(destination.resolve(), (self.project / "content/skills/code-review").resolve())
 
     def test_all_plans_each_shared_skill_once(self) -> None:
         result = invoke(self.sandbox, "preview", "--harness", "all", "--component", "skills")
@@ -509,7 +509,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("substituted destination", result.stderr)
         self.assertTrue(destination.is_symlink())
-        self.assertEqual(destination.resolve(), foreign)
+        self.assertEqual(destination.resolve(), foreign.resolve())
         self.assertEqual(foreign.read_text(), "foreign\n")
 
     def test_install_conflicts_when_existing_link_target_differs(self) -> None:
@@ -618,7 +618,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         commands = (self.path / "commands").read_text().splitlines()
         self.assertEqual(len(commands), 1)
-        self.assertIn(f"pi install {self.project}", commands[0])
+        self.assertIn(f"pi install {self.project.resolve()}", commands[0])
         self.assertTrue((self.project / ".generated/codex/agents/scout.toml").is_file())
         self.assertTrue((self.path / "home/codex-home/agents/scout.toml").is_symlink())
 
@@ -716,6 +716,48 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("symlinked ancestor", result.stderr)
         self.assertFalse((self.path / "commands").exists())
+
+    def test_codex_home_accepts_home_spelled_through_symlinked_ancestor(self) -> None:
+        real_home = self.path / "real/home"
+        (real_home / "codex-target").mkdir(parents=True)
+        (real_home / "codex-link").symlink_to(real_home / "codex-target", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        environment = {"HOME": str(alias / "home"), "CODEX_HOME": str(alias / "home/codex")}
+        result = invoke(self.sandbox, "install", "--harness", "codex", "--component", "agents", environment_override=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((real_home / "codex/agents/scout.toml").is_symlink())
+        rejected = invoke(self.sandbox, "preview", "--harness", "codex", "--component", "agents", environment_override={**environment, "CODEX_HOME": str(alias / "home/codex-link")})
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("symlinked ancestor", rejected.stderr)
+
+    def test_codex_home_rejects_home_whose_spelling_resolves_elsewhere(self) -> None:
+        (self.path / "real/home").mkdir(parents=True)
+        (self.path / "elsewhere/deep").mkdir(parents=True)
+        (self.path / "real/home/esc").symlink_to(self.path / "elsewhere/deep", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        environment = {"HOME": f"{alias}/home/esc/..", "CODEX_HOME": str(alias / "home/codex")}
+        result = invoke(self.sandbox, "install", "--harness", "codex", "--component", "agents", environment_override=environment)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertFalse((self.path / "elsewhere/codex").exists())
+
+    def test_pi_agent_dir_accepts_home_spelled_through_symlinked_ancestor(self) -> None:
+        real_home = self.path / "real/home"
+        settings = json.dumps({"packages": list(PI_EXTENSIONS)})
+        for name in ("custom-pi", "pi-target"):
+            (real_home / name).mkdir(parents=True)
+            (real_home / name / "settings.json").write_text(settings)
+        (real_home / "pi-link").symlink_to(real_home / "pi-target", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        arguments = ("--harness", "pi", "--component", "extensions")
+        environment = {"HOME": str(alias / "home"), "PI_CODING_AGENT_DIR": str(alias / "home/custom-pi")}
+        result = invoke(self.sandbox, "check", *arguments, environment_override=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rejected = invoke(self.sandbox, "check", *arguments, environment_override={**environment, "PI_CODING_AGENT_DIR": str(alias / "home/pi-link")})
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("symlinked ancestor", rejected.stderr)
 
     def test_codex_generated_file_ancestors_fail_closed_without_mutation(self) -> None:
         for relative in (".generated", ".generated/codex"):
@@ -844,7 +886,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(second.returncode, 0, second.stderr)
         claude_agent = self.path / "home/.claude/agents/scout.md"
         self.assertTrue(claude_agent.is_symlink())
-        self.assertEqual((self.path / "home/.claude/CLAUDE.md").resolve(), self.project / "content/instructions/AGENTS.md")
+        self.assertEqual((self.path / "home/.claude/CLAUDE.md").resolve(), (self.project / "content/instructions/AGENTS.md").resolve())
 
     def test_scoped_install_deploys_only_requested_common_locations(self) -> None:
         claude = invoke(self.sandbox, "install", "--harness", "claude")
@@ -866,7 +908,7 @@ class HarnessKitTests(unittest.TestCase):
         destination.symlink_to(self.project / "content/instructions/AGENTS.md")
         result = invoke(self.sandbox, "install", "--harness", "pi")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(destination.resolve(), self.project / "content/instructions/AGENTS.md")
+        self.assertEqual(destination.resolve(), (self.project / "content/instructions/AGENTS.md").resolve())
 
     def test_install_refuses_foreign_common_instruction_destinations(self) -> None:
         for harness, relative_destination in (("claude", ".claude/CLAUDE.md"), ("pi", ".agents/AGENTS.md"), ("pi", ".pi/agent/AGENTS.md")):
@@ -1020,7 +1062,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertTrue(destination.is_symlink())
         commands = (self.path / "commands").read_text().splitlines()
         self.assertEqual(len(commands), 1)
-        self.assertIn(f"pi install {self.project}", commands[0])
+        self.assertIn(f"pi install {self.project.resolve()}", commands[0])
 
     def test_agent_install_creates_missing_generated_parent(self) -> None:
         generated = self.project / ".generated"
@@ -1085,7 +1127,7 @@ class HarnessKitTests(unittest.TestCase):
         installed = invoke(self.sandbox, "install", *arguments)
         self.assertEqual(installed.returncode, 0, installed.stderr)
         commands = (self.path / "commands").read_text().splitlines()
-        self.assertEqual(commands, [f"{self.project}|{self.path}/bin/pi install {source}" for source in PI_EXTENSIONS[3:]])
+        self.assertEqual(commands, [f"{self.project.resolve()}|{self.path}/bin/pi install {source}" for source in PI_EXTENSIONS[3:]])
         self.assertEqual(settings.read_text(), original)
         self.assertFalse((self.project / ".generated").exists())
         self.assertFalse((self.path / "home/.agents").exists())
@@ -1112,8 +1154,8 @@ class HarnessKitTests(unittest.TestCase):
         self.assertTrue((self.project / ".generated/pi/agents/scout.md").is_file())
         self.assertTrue((self.path / "home/.agents/skills/code-review").is_symlink())
         commands = (self.path / "commands").read_text().splitlines()
-        expected = (str(self.project), *PI_EXTENSIONS)
-        self.assertEqual(commands, [f"{self.project}|{self.path}/bin/pi install {source}" for source in expected])
+        expected = (str(self.project.resolve()), *PI_EXTENSIONS)
+        self.assertEqual(commands, [f"{self.project.resolve()}|{self.path}/bin/pi install {source}" for source in expected])
 
     def test_pi_check_rejects_malformed_json_and_symlink(self) -> None:
         settings = self.path / "home/.pi/agent/settings.json"
@@ -1154,7 +1196,7 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         destination = self.path / "home/codex-home/AGENTS.md"
         self.assertTrue(destination.is_symlink())
-        self.assertEqual(destination.resolve(), self.project / "content/instructions/AGENTS.md")
+        self.assertEqual(destination.resolve(), (self.project / "content/instructions/AGENTS.md").resolve())
         self.assertFalse((self.project / ".generated").exists())
         self.assertFalse((self.path / "commands").exists())
 
@@ -1210,7 +1252,7 @@ class HarnessKitTests(unittest.TestCase):
         destination.symlink_to(foreign)
         result = invoke(self.sandbox, "install", "--harness", "codex", "--component", "instructions")
         self.assertEqual(result.returncode, 2)
-        self.assertEqual(destination.resolve(), foreign)
+        self.assertEqual(destination.resolve(), foreign.resolve())
 
     def test_codex_instruction_parent_symlink_and_file_fail_closed(self) -> None:
         outside = self.path / "outside"
@@ -1472,13 +1514,13 @@ class HarnessKitTests(unittest.TestCase):
         script = self.project / "content/claude/statusline.sh"
         preview = invoke(self.sandbox, "preview", "--harness", "claude", "--component", "statusline")
         self.assertEqual(preview.returncode, 0, preview.stderr)
-        self.assertIn(f"[CREATE]     {destination} -> {script}", preview.stdout)
+        self.assertIn(f"[CREATE]     {destination.resolve()} -> {script.resolve()}", preview.stdout)
         self.assertFalse((self.path / "home").exists())
 
         created = invoke(self.sandbox, "install", "--harness", "claude", "--component", "statusline")
         self.assertEqual(created.returncode, 0, created.stderr)
         self.assertTrue(destination.is_symlink())
-        self.assertEqual(destination.resolve(), script)
+        self.assertEqual(destination.resolve(), script.resolve())
         self.assertFalse((self.path / "home/.claude/settings.json").exists())
         self.assertFalse((self.path / "commands").exists())
         self.assertFalse((self.project / ".generated").exists())
@@ -1567,7 +1609,7 @@ class HarnessKitTests(unittest.TestCase):
     def test_full_install_check_converges_once_statusline_is_configured(self) -> None:
         self.assertEqual(invoke(self.sandbox, "install").returncode, 0)
         settings = self.path / "home/.pi/agent/settings.json"
-        settings.write_text(json.dumps({"packages": [str(self.project), *PI_EXTENSIONS]}) + "\n")
+        settings.write_text(json.dumps({"packages": [str(self.project.resolve()), *PI_EXTENSIONS]}) + "\n")
         unconfigured = invoke(self.sandbox, "check")
         self.assertEqual(unconfigured.returncode, 1)
         self.assertIn("hint:", unconfigured.stdout)

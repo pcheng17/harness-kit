@@ -343,6 +343,22 @@ def materialize(files: dict[Path, str], harnesses: frozenset[str]) -> None:
             shutil.rmtree(require_relative_to(temporary_root, ROOT), ignore_errors=True)
 
 
+def rebase_onto_home(path: Path, user_home: Path) -> Path:
+    """Swap the HOME prefix of an absolute path for the physical HOME.
+
+    home() resolves HOME, so a path spelled through a symlinked ancestor of
+    HOME (macOS /var -> /private/var) would never be contained by it. Only
+    the HOME prefix is substituted; components below HOME stay unresolved so
+    callers can still reject symlinks there. A spelling that resolves
+    somewhere other than HOME (a ".." after a symlink) is left alone, so the
+    caller's containment checks reject it.
+    """
+    spelled_home = Path(os.path.abspath(os.path.expanduser(os.environ["HOME"])))
+    if spelled_home.resolve() == user_home and path.is_relative_to(spelled_home):
+        return user_home / path.relative_to(spelled_home)
+    return path
+
+
 def codex_home() -> Path:
     """Return a Codex home that is strictly contained by the physical HOME."""
     user_home = home()
@@ -361,7 +377,7 @@ def codex_home() -> Path:
         candidate = Path(expanded)
         if not candidate.is_absolute():
             raise KitError("CODEX_HOME must be an absolute path")
-        resolved = Path(os.path.abspath(candidate))
+        resolved = rebase_onto_home(Path(os.path.abspath(candidate)), user_home)
     if resolved == user_home or len(resolved.parts) <= len(user_home.parts):
         raise KitError(f"CODEX_HOME resolves to a suspiciously shallow path: {resolved}")
     try:
@@ -507,7 +523,7 @@ def pi_settings_path() -> Path:
         directory = home() / Path(value).relative_to("~")
     if not directory.is_absolute() or ".." in directory.parts:
         raise KitError("PI_CODING_AGENT_DIR must be an absolute or home-relative path without '..' components")
-    return directory / "settings.json"
+    return rebase_onto_home(directory, home()) / "settings.json"
 
 
 def pi_package_operations(components: frozenset[str]) -> tuple[list[Operation], list[Operation]]:
