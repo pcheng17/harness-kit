@@ -16,7 +16,7 @@ Before writing code, read the coding standards the reviewer will hold the work t
 
 ## Method
 
-Build a change to observable behaviour test-first. Load the `tdd` skill (on Claude Code, call the Skill tool with "tdd"; elsewhere, read its `SKILL.md`) and use it at pre-agreed seams. Before confirming seams, check each new type, view or factory the ticket names against the existing code, and propose reusing any existing artifact that already holds that data or behavior. Confirm the seams with your caller before writing the first test. Seams the ticket or spec names explicitly count as agreed, except a ticket-named new type this check replaced.
+Build a change to observable behaviour test-first. Follow the `tdd` skill (`../tdd/SKILL.md`) at pre-agreed seams. Before confirming seams, check each new type, view or factory the ticket names against the existing code, and propose reusing any existing artifact that already holds that data or behavior. Confirm the seams with your caller before writing the first test. Seams the ticket or spec names explicitly count as agreed, except a ticket-named new type this check replaced.
 
 Your caller can name a different method for work that is not a behaviour change.
 
