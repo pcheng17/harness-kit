@@ -731,6 +731,17 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(rejected.returncode, 2)
         self.assertIn("symlinked ancestor", rejected.stderr)
 
+    def test_codex_home_rejects_home_whose_spelling_resolves_elsewhere(self) -> None:
+        (self.path / "real/home").mkdir(parents=True)
+        (self.path / "elsewhere/deep").mkdir(parents=True)
+        (self.path / "real/home/esc").symlink_to(self.path / "elsewhere/deep", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        environment = {"HOME": f"{alias}/home/esc/..", "CODEX_HOME": str(alias / "home/codex")}
+        result = invoke(self.sandbox, "install", "--harness", "codex", "--component", "agents", environment_override=environment)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertFalse((self.path / "elsewhere/codex").exists())
+
     def test_pi_agent_dir_accepts_home_spelled_through_symlinked_ancestor(self) -> None:
         real_home = self.path / "real/home"
         settings = json.dumps({"packages": list(PI_EXTENSIONS)})

@@ -349,10 +349,12 @@ def rebase_onto_home(path: Path, user_home: Path) -> Path:
     home() resolves HOME, so a path spelled through a symlinked ancestor of
     HOME (macOS /var -> /private/var) would never be contained by it. Only
     the HOME prefix is substituted; components below HOME stay unresolved so
-    callers can still reject symlinks there.
+    callers can still reject symlinks there. A spelling that resolves
+    somewhere other than HOME (a ".." after a symlink) is left alone, so the
+    caller's containment checks reject it.
     """
     spelled_home = Path(os.path.abspath(os.path.expanduser(os.environ["HOME"])))
-    if path.is_relative_to(spelled_home):
+    if spelled_home.resolve() == user_home and path.is_relative_to(spelled_home):
         return user_home / path.relative_to(spelled_home)
     return path
 
