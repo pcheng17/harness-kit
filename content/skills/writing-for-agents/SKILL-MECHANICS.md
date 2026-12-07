@@ -16,7 +16,7 @@ policy:
   allow_implicit_invocation: false
 ```
 
-This disables implicit invocation in Codex while retaining explicit `$skill-name` invocation. Model-invoked skills can omit the file because `allow_implicit_invocation` defaults to `true`. Harness Kit links each whole skill directory, including this metadata.
+This disables implicit invocation in Codex while retaining explicit `$skill-name` invocation. Model-invoked skills can omit the file because `allow_implicit_invocation` defaults to `true`. Skills are installed as whole directories, so this metadata goes with them.
 
 Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
 
@@ -32,7 +32,7 @@ Ask for a sub-agent as "spawn a sub-agent with a fresh context window", not by a
 
 ## Playbooks
 
-A **playbook** is a user-invoked skill that sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. Each skill it sequences owns its own method and stays usable alone. A playbook names every skill it composes by path, relative to its own folder, whether that skill is user-invoked or model-invoked. For example: Follow the `implement` skill (`../implement/SKILL.md`). Any skill reaches a user-invoked skill with the same path form. Harness Kit links skill directories as siblings, so `../<name>/SKILL.md` resolves on every harness. Give each loop in a playbook a numeric budget and a named stop. (Recorded as ADR 0003 in harness-kit.)
+A **playbook** is a user-invoked skill that sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. Each skill it sequences owns its own method and stays usable alone. A playbook names every skill it composes by path, relative to its own folder, whether that skill is user-invoked or model-invoked. For example: Follow the `implement` skill (`../implement/SKILL.md`). Any skill reaches a user-invoked skill with the same path form. Skill directories are installed as siblings, so `../<name>/SKILL.md` resolves on every harness. Give each loop in a playbook a numeric budget and a named stop. (Recorded as ADR 0003 in harness-kit.)
 
 ## Splitting by invocation
 
