@@ -57,7 +57,7 @@ Then go through each candidate **one at a time**, in order. For each:
 ### b. Offer analysis and a suggestion
 
 - Explain what the reviewer is asking for.
-- Suggest a concrete approach - what code to change and how. If there are multiple reasonable approaches, describe the alternatives briefly.
+- Suggest a concrete approach - what code to change and how, and for a change to observable behaviour, the seam its test goes at. If there are multiple reasonable approaches, describe the alternatives briefly.
 - If the ask is ambiguous (an open question, a suggestion you'd contest, a nitpick with no obvious resolution, or anything with more than one reasonable interpretation), say so and suggest what you'd ask the reviewer.
 
 ### c. Ask the user what to do
@@ -80,7 +80,7 @@ Store a plan entry per thread - enough to execute without re-deciding:
 
 - `thread_id`, `path`, `line`, the first comment's reply target (see [REVIEW-THREADS.md](REVIEW-THREADS.md)), `reviewer_login`, and the approved request's comment ID and text
 - `action`: one of `change`, `skip`, `reply`
-- `plan`: the agreed change description, or the exact reply text
+- `plan`: the agreed change description with the seam its test goes at, or the exact reply text
 
 **Do not make any code changes during this phase.** Continue until every candidate has been discussed.
 
@@ -112,6 +112,8 @@ Process the `change` threads one at a time, in file order:
 ### a. Implement
 
 Make exactly the change the plan calls for - nothing beyond that thread's scope. Don't bundle unrelated cleanup into the fix.
+
+Build it with the method in the `implement` skill (`../implement/SKILL.md`, relative to this skill's folder; read its Method and Rules while building sections): a fix that changes observable behaviour gets its failing test first, at the seam the user approved in Phase A. The thread is the slice, and the commit below is its save point.
 
 ### b. Commit
 
