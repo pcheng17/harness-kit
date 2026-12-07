@@ -45,7 +45,7 @@ Default posture: these skills were designed for GitHub. If a `git remote` points
 - **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
 - **Linear**: issues live in a Linear workspace (MCP only, no CLI - requires authenticating the Linear MCP server; see [issue-tracker-linear.md](./issue-tracker-linear.md))
 - **Local markdown**: specs and tickets live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, etc.) - ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+- **Other** (Jira, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 

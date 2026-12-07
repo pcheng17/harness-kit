@@ -21,8 +21,8 @@ Use PR/MR thread history to verify past fixes, follow up on work still needed, a
 
 Run `git fetch` first so remote refs are current, then resolve the fixed point from what your caller said:
 
-- **A ref** (commit SHA, branch, tag, `main`, `HEAD~5`) - use it as given.
-- **A PR/MR** (number or link) - look up its base branch, head branch, published head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`.
+- **A ref** (commit SHA, branch, tag, `main`, `HEAD~5`): use it as given.
+- **A PR/MR** (number or link): look up its base branch, head branch, published head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`.
 - **Nothing**: use the current branch's open PR/MR to find the base, if any; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Treat an inferred PR/MR as report-only unless the caller explicitly asks to publish. State the choice in the report.
 
 Then choose the review target and diff:
