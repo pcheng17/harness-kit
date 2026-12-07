@@ -731,6 +731,23 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(rejected.returncode, 2)
         self.assertIn("symlinked ancestor", rejected.stderr)
 
+    def test_pi_agent_dir_accepts_home_spelled_through_symlinked_ancestor(self) -> None:
+        real_home = self.path / "real/home"
+        settings = json.dumps({"packages": list(PI_EXTENSIONS)})
+        for name in ("custom-pi", "pi-target"):
+            (real_home / name).mkdir(parents=True)
+            (real_home / name / "settings.json").write_text(settings)
+        (real_home / "pi-link").symlink_to(real_home / "pi-target", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        arguments = ("--harness", "pi", "--component", "extensions")
+        environment = {"HOME": str(alias / "home"), "PI_CODING_AGENT_DIR": str(alias / "home/custom-pi")}
+        result = invoke(self.sandbox, "check", *arguments, environment_override=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rejected = invoke(self.sandbox, "check", *arguments, environment_override={**environment, "PI_CODING_AGENT_DIR": str(alias / "home/pi-link")})
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("symlinked ancestor", rejected.stderr)
+
     def test_codex_generated_file_ancestors_fail_closed_without_mutation(self) -> None:
         for relative in (".generated", ".generated/codex"):
             with self.subTest(relative=relative):
