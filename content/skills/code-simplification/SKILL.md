@@ -46,7 +46,7 @@ Rerun the full test suite, the build, and the linter: tests green, and no build 
 
 ### 7. Report
 
-- **Applied**: each simplification, with file and the reason it's simpler.
-- **Rejected**: each candidate left alone and why (fence unexplained, went red, would widen an interface).
-- **For you to decide**: each new abstraction from step 3, and the case for collapsing it.
-- **Noticed, not touched**: candidates past the cap, and anything worth changing outside the scope.
+- **Applied**: Each simplification, with file and the reason it's simpler.
+- **Rejected**: Each candidate left alone and why (fence unexplained, went red, would widen an interface).
+- **For you to decide**: Each new abstraction from step 3, and the case for collapsing it.
+- **Noticed, not touched**: Candidates past the cap, and anything worth changing outside the scope.

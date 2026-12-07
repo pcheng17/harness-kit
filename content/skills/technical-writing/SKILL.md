@@ -46,7 +46,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 - Link with words that say where the link goes.
 - Headings carry the point, in sentence case. One h1 per page, no skipped levels.
 - Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
-- Write a list item's bold lead-in as `**Label**: text`, with the colon outside the bold.
+- Write a list item's bold lead-in as `**Label**: Text`, with the colon outside the bold and a capital letter after it.
 - Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
 
 ## Make statements load one at a time (STE rules)

@@ -22,15 +22,15 @@ Linear issues live under a specific **team** (and optionally a **project**) with
 ## Conventions
 
 - **Identifiers**: Linear issues are addressed by a team-prefixed key like `ENG-123`, not a bare number. Use the full key when referencing an issue.
-- **Create an issue**: use the MCP create-issue tool, passing the team (and project, if applicable), title, and description.
-- **Read an issue**: use the MCP get/read-issue tool with its `ENG-123`-style identifier.
-- **List issues**: use the MCP list/search-issues tool, filtered by team, state, and/or label as needed.
-- **Comment on an issue**: use the MCP create-comment tool.
+- **Create an issue**: Use the MCP create-issue tool, passing the team (and project, if applicable), title, and description.
+- **Read an issue**: Use the MCP get/read-issue tool with its `ENG-123`-style identifier.
+- **List issues**: Use the MCP list/search-issues tool, filtered by team, state, and/or label as needed.
+- **Comment on an issue**: Use the MCP create-comment tool.
 - **Labels vs. state**: Linear separates **workflow state** (e.g. Backlog, Todo, In Progress, Done, Canceled - one per issue) from **labels** (free-form tags, many per issue). Triage roles map to **labels** here (see `triage-labels.md`), independent of whatever workflow state the issue is in.
-- **Starting work**: when beginning work on a Linear ticket, transition its state to **In Progress** via the MCP update-issue tool.
-- **Triage label removal**: whenever a ticket's state is transitioned to In Progress, remove its triage label (see `triage-labels.md`) as part of that same update, if one is present on the ticket.
-- **Opening a PR**: include the Linear ticket's URL and key in the PR description, so GitHub and Linear can connect the PR to the ticket.
-- **Close**: setting an issue's state to a terminal state (e.g. Done/Canceled) via the MCP update-issue tool - there is no separate "close" action.
+- **Starting work**: When beginning work on a Linear ticket, transition its state to **In Progress** via the MCP update-issue tool.
+- **Triage label removal**: Whenever a ticket's state is transitioned to In Progress, remove its triage label (see `triage-labels.md`) as part of that same update, if one is present on the ticket.
+- **Opening a PR**: Include the Linear ticket's URL and key in the PR description, so GitHub and Linear can connect the PR to the ticket.
+- **Close**: Setting an issue's state to a terminal state (e.g. Done/Canceled) via the MCP update-issue tool - there is no separate "close" action.
 
 ## Pull/merge requests as a triage surface
 

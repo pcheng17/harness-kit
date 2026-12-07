@@ -8,8 +8,8 @@ disable-model-invocation: true
 
 Work through a pull/merge request's unresolved review threads in **two phases**:
 
-1. **Discuss**: scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
-2. **Execute**: carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
+1. **Discuss**: Scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
+2. **Execute**: Carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
 
 The commit reply is the handoff to `code-review`: it identifies a fix awaiting verification, not a closed thread. This skill leaves resolution to the reviewer.
 
@@ -28,9 +28,9 @@ Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescr
 On every run, fetch all review threads with their full comment history and resolution state (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). Classify each thread from its history, oldest comment first:
 
 1. **Resolved** on the platform: skip.
-2. **Awaiting verification**: a fix marker follows the latest actionable reviewer request, with no later reply that asks for more work or requests evidence needed to verify the fix. Skip until that happens; acknowledgements do not reset this state.
-3. **Awaiting clarification**: a `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
-4. **Actionable**: an open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
+2. **Awaiting verification**: A fix marker follows the latest actionable reviewer request, with no later reply that asks for more work or requests evidence needed to verify the fix. Skip until that happens; acknowledgements do not reset this state.
+3. **Awaiting clarification**: A `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
+4. **Actionable**: An open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
 
 Distinguish fix markers from reviewer requests by their content, not by login: both agents may use the same account. Skip threads that contain no actionable request. Order candidates **oldest first** (by the thread's first comment), and summarize the latest request on each. If none remain, report "No unresolved review comments to address" and stop.
 
@@ -66,9 +66,9 @@ Get an explicit decision using the active harness's structured question tool whe
 
 Present these options:
 
-- **Apply**: apply your suggestion as described.
-- **Skip**: the user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
-- **Reply to reviewer**: draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
+- **Apply**: Apply your suggestion as described.
+- **Skip**: The user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
+- **Reply to reviewer**: Draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
 
 Put your recommended option first and append `(Recommended)` to its label. This may be **Reply to reviewer** rather than **Apply** when the request is ambiguous or contested.
 
@@ -143,9 +143,9 @@ For each `reply` thread, re-fetch it and post the user-approved clarification on
 
 Summarize:
 
-- **Addressed**: each thread with its commit link
-- **Replied to reviewer**: each thread with the gist of the reply
-- **Skipped**: threads left untouched at the user's direction
+- **Addressed**: Each thread with its commit link
+- **Replied to reviewer**: Each thread with the gist of the reply
+- **Skipped**: Threads left untouched at the user's direction
 
 Do **not** resolve/close any thread - that's the reviewer's call.
 

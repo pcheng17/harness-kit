@@ -49,9 +49,9 @@ Show the trace alongside the breakdown in step 5, one line per flow.
 
 Present the proposed breakdown as a numbered list. For each ticket, show:
 
-- **Title**: short descriptive name
-- **Blocked by**: which other tickets (if any) must complete first
-- **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Title**: Short descriptive name
+- **Blocked by**: Which other tickets (if any) must complete first
+- **What it delivers**: The end-to-end behaviour this ticket makes work
 
 Ask the user:
 

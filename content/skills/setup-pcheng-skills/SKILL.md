@@ -8,9 +8,9 @@ disable-model-invocation: true
 
 Scaffold the per-repo configuration that the engineering skills assume:
 
-- **Issue tracker**: where issues live (GitHub by default; GitLab, Linear, and local markdown are also supported out of the box)
-- **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Issue tracker**: Where issues live (GitHub by default; GitLab, Linear, and local markdown are also supported out of the box)
+- **Triage labels**: The strings used for the five canonical triage roles
+- **Domain docs**: Where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -41,11 +41,11 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
-- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Linear**: issues live in a Linear workspace (MCP only, no CLI - requires authenticating the Linear MCP server; see [issue-tracker-linear.md](./issue-tracker-linear.md))
-- **Local markdown**: specs and tickets live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+- **GitHub**: Issues live in the repo's GitHub Issues (uses the `gh` CLI)
+- **GitLab**: Issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
+- **Linear**: Issues live in a Linear workspace (MCP only, no CLI - requires authenticating the Linear MCP server; see [issue-tracker-linear.md](./issue-tracker-linear.md))
+- **Local markdown**: Specs and tickets live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
+- **Other** (Jira, etc.): Ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
@@ -55,7 +55,7 @@ If, and only if, the user picked **Linear**, ask one follow-up:
 
 > Explainer: Linear issues live under a specific **team** within your workspace (and sometimes a project within that team), not just "the workspace" as a whole. The skills need to know which team to create and search issues in.
 
-- **Which Linear team**: ask the user, or authenticate the Linear MCP server first (if not already) and list teams via its tools so the user can pick from real options instead of typing a name from memory. Record the team (and project, if the user scopes to one) in `docs/agents/issue-tracker.md`.
+- **Which Linear team**: Ask the user, or authenticate the Linear MCP server first (if not already) and list teams via its tools so the user can pick from real options instead of typing a name from memory. Record the team (and project, if the user scopes to one) in `docs/agents/issue-tracker.md`.
 
 **Section B - Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 

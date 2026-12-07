@@ -20,9 +20,9 @@ Build a change to observable behaviour test-first. Load the `tdd` skill (on Clau
 
 Your caller can name a different method for work that is not a behaviour change.
 
-- **Refactor**: run the tests covering the code first and record the green baseline. The tests stay unchanged and green throughout.
-- **Performance**: record a measured baseline and a correctness check first. Re-measure after each change and report the delta.
-- **Prototype**: run experiments and label the result throwaway.
+- **Refactor**: Run the tests covering the code first and record the green baseline. The tests stay unchanged and green throughout.
+- **Performance**: Record a measured baseline and a correctness check first. Re-measure after each change and report the delta.
+- **Prototype**: Run experiments and label the result throwaway.
 
 When a failing test first is impractical for a behaviour change, report the reason and the evidence you used in its place.
 
@@ -40,7 +40,7 @@ Run the full test suite once all slices are in.
 
 End with these sections.
 
-- **Changed**: what you built, by slice.
-- **Evidence**: for each acceptance criterion, the command you ran in this session and its result. List a criterion without evidence as unverified.
-- **Method**: any slice built without a failing test first, with the reason and the evidence used in its place.
-- **Noticed, not touched**: include it if you collected any.
+- **Changed**: What you built, by slice.
+- **Evidence**: For each acceptance criterion, the command you ran in this session and its result. List a criterion without evidence as unverified.
+- **Method**: Any slice built without a failing test first, with the reason and the evidence used in its place.
+- **Noticed, not touched**: Include it if you collected any.
