@@ -1,6 +1,7 @@
 ---
-name: attack-the-premise
-description: Test the premise behind repeated failed fixes. Use when a second fix fails the same check as the first.
+name: principle-attack-the-premise
+description: "Test the premise behind repeated failed fixes before writing another."
+disable-model-invocation: true
 metadata:
   credits:
     skill: principle-attack-the-premise

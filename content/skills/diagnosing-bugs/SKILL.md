@@ -109,7 +109,7 @@ Tool preference:
 
 **Tag every debug log** with a unique prefix, e.g. `[DEBUG-a4f2]`. Cleanup at the end becomes a single grep. Untagged logs survive; tagged logs die.
 
-**Perf branch.** For performance regressions, logs are usually wrong. Instead, load the `explain-the-number` skill (on Claude Code, call the Skill tool with "explain-the-number"; elsewhere, read its `SKILL.md`). Then establish a baseline measurement (timing harness, `performance.now()`, profiler, query plan) and bisect. Measure first, fix second.
+**Perf branch.** For performance regressions, logs are usually wrong. Instead, follow the `principle-explain-the-number` skill (`../principle-explain-the-number/SKILL.md`, relative to this skill's folder). Then establish a baseline measurement (timing harness, `performance.now()`, profiler, query plan) and bisect. Measure first, fix second.
 
 ## Phase 5: Fix + regression test
 
@@ -130,7 +130,7 @@ If a correct seam exists:
 5. Re-run the Phase 1 feedback loop against the original (un-minimised) scenario.
 6. Search for other places with the same fault and list them in the commit / PR message. Fix them in this change only when the user agrees.
 
-When a second fix fails the loop the same way as the first, load the `attack-the-premise` skill (on Claude Code, call the Skill tool with "attack-the-premise"; elsewhere, read its `SKILL.md`) before writing a third.
+When a second fix fails the loop the same way as the first, follow the `principle-attack-the-premise` skill (`../principle-attack-the-premise/SKILL.md`) before writing a third.
 
 ## Phase 6: Cleanup
 

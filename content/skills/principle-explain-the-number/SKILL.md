@@ -1,6 +1,7 @@
 ---
-name: explain-the-number
-description: Check a measured number before trusting it. Use before running a benchmark, profile, or eval, and before reporting or acting on a speedup, regression, latency, throughput, or eval score.
+name: principle-explain-the-number
+description: "Check a measured number's noise floor, limiter, and impostors before trusting it."
+disable-model-invocation: true
 metadata:
   credits:
     skill: principle-explain-the-number
