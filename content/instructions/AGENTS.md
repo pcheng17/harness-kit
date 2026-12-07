@@ -1,8 +1,11 @@
 # Global Agent Instructions
 
+- Scratch scripts start with `set -euo pipefail`. Inline shell commands can skip it, so chain every step to the steps that depend on it with `&&`, `mktemp` and `cd` included; a new line runs even after the line above fails.
+
+## Writing Style
+
 - Never use em dashes. Always use hyphens instead.
 - Before writing a doc, PR body, or commit message, read the `technical-writing` skill and follow it. It is user-invoked, so read its file: `~/.claude/skills/technical-writing/SKILL.md` on Claude Code, `~/.agents/skills/technical-writing/SKILL.md` on Pi and Codex.
-- Scratch scripts start with `set -euo pipefail`. Inline shell commands can skip it, so chain every step to the steps that depend on it with `&&`, `mktemp` and `cd` included; a new line runs even after the line above fails.
 
 ## Subagent Preference
 
