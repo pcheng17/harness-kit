@@ -23,10 +23,10 @@ Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Pres
 6. Don't force ideas into threes.
 7. One name per thing. Repeat it.
 8. No "from X to Y" unless X and Y sit on a real scale.
-9. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma. A spaced hyphen that separates a list item's label from its text is fine.
-10. A colon goes before a list or an example, never mid-sentence as a connector.
+9. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
+10. A colon goes before a list or an example, or after a list item's bold label, never mid-sentence as a connector.
 11. Don't bold every proper noun or acronym.
-12. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
+12. No bold label that restates its line ("**Performance**: Performance improved..."). The text after the label must add new detail.
 13. Sentence case headings.
 14. No decorative emojis.
 15. Straight quotes.
