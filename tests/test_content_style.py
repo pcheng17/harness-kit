@@ -12,7 +12,7 @@ LIST_BOLD = re.compile(r"^\s*(?:[-*]|\d+\.)\s+\*\*(?P<label>.+?)\*\*(?P<rest>.*)
 # What may sit between the bold label and its separator: nothing, or a single
 # parenthetical optionally preceded by one word.
 QUALIFIER = r"(?:(?:\s+\S+)?\s+\([^)]*\))?"
-DASH_AFTER_LABEL = re.compile(rf"^{QUALIFIER}\s+-\s")
+DASH_AFTER_LABEL = re.compile(rf"^{QUALIFIER}\s+[-\u2013\u2014]\s")
 LOWERCASE_AFTER_COLON = re.compile(rf"^{QUALIFIER}:\s+[a-z]")
 
 
@@ -48,6 +48,8 @@ def scan_content(root: Path) -> list[str]:
 class BoldLeadInCheckerTests(unittest.TestCase):
     BAD = (
         "- **Label.** Text follows the period.",
+        "- **Label** \u2013 text after an en dash.",
+        "- **Label** \u2014 text after an em dash.",
         "- **Label!** Text follows the exclamation.",
         "* **Label** - text after a dash.",
         "1. **A ref** (commit SHA, branch) - use it as given.",
