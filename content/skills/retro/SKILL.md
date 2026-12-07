@@ -51,14 +51,16 @@ You have access to several files in the repo:
 
 ### Steering sources
 
-Global steering and skills are authored once in the harness-kit checkout and deployed to every harness as symlinks. Propose global edits against the **authored source** in that checkout, never a deployed path: a deployed path hides which repo owns the change, and a tool that rewrites the file replaces the link with an unmanaged copy. Find the checkout by resolving a deployed link (`readlink ~/.claude/CLAUDE.md`).
+Global steering, skills and agent definitions live at these deployed paths:
 
-| Finding about | Authored source (in the harness-kit checkout) | Deployed as |
-| --- | --- | --- |
-| Global steering | `content/instructions/AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.agents/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `$CODEX_HOME/AGENTS.md` |
-| A skill | `content/skills/<name>/` | `~/.claude/skills/<name>`, `~/.agents/skills/<name>` |
-| An agent definition | `content/agents/<name>/agent.toml` (models in `config.toml`) | rendered into `.generated/`, then linked or registered per harness |
+| Finding about | Deployed as |
+| --- | --- |
+| Global steering | `~/.claude/CLAUDE.md`, `~/.agents/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `$CODEX_HOME/AGENTS.md` |
+| A skill | `~/.claude/skills/<name>`, `~/.agents/skills/<name>` |
+| An agent definition | `~/.claude/agents/`, `$CODEX_HOME/agents/`, `~/.pi/agent/agents/` |
 
-A non-empty `$CODEX_HOME/AGENTS.override.md` replaces the global file for Codex and is user-owned, outside harness-kit; name it as its own target when it is the file in play.
+A deployed path is often a symlink or copy that a tool manages from a repo. Propose each global edit against its **authored source**, never a managed deployed path: a deployed path hides which repo owns the change, and a tool that rewrites the file replaces the link with an unmanaged copy. Find the source by resolving the link (`readlink -f <path>`), or by a marker the managing tool left in the file or its folder. When neither turns up a source, the deployed file is the authored source.
+
+A non-empty `$CODEX_HOME/AGENTS.override.md` replaces the global file for Codex; name it as its own target when it is the file in play.
 
 Repo-specific steering (a target repo's own `AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, docs) is authored in that repo: propose edits there.
