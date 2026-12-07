@@ -32,7 +32,7 @@ Ask for a sub-agent as "spawn a sub-agent with a fresh context window", not by a
 
 ## Playbooks
 
-A **playbook** is a user-invoked skill that sequences other skills and owns the lifecycle around them (worktree, review loop, PR), while each skill it sequences owns its own method and stays usable alone. A playbook names every skill it composes by path, relative to its own folder, whether that skill is user-invoked or model-invoked: Follow the `implement` skill (`../implement/SKILL.md`). The same path form is how any skill reaches a user-invoked one. Harness Kit links skill directories as siblings, so `../<name>/SKILL.md` resolves on every harness. Give each loop in a playbook a numeric budget and a named stop. (Recorded as ADR 0003 in harness-kit.)
+A **playbook** is a user-invoked skill that sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. Each skill it sequences owns its own method and stays usable alone. A playbook names every skill it composes by path, relative to its own folder, whether that skill is user-invoked or model-invoked. For example: Follow the `implement` skill (`../implement/SKILL.md`). Any skill reaches a user-invoked skill with the same path form. Harness Kit links skill directories as siblings, so `../<name>/SKILL.md` resolves on every harness. Give each loop in a playbook a numeric budget and a named stop. (Recorded as ADR 0003 in harness-kit.)
 
 ## Splitting by invocation
 

@@ -15,5 +15,5 @@ The authored identity, instructions, and allowed tool capabilities of an agent, 
 _Avoid_: Agent policy
 
 **Playbook**:
-A user-invoked skill that sequences other skills and owns the lifecycle around them, naming each skill it composes by path. The user picks a playbook; nothing dispatches one automatically.
+A user-invoked skill that sequences other skills and owns the lifecycle around them, naming each skill it composes by path. The user picks a playbook. No skill dispatches one automatically.
 _Avoid_: Workflow, Mode, Dispatcher

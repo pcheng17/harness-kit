@@ -113,7 +113,7 @@ Process the `change` threads one at a time, in file order:
 
 Make exactly the change the plan calls for - nothing beyond that thread's scope. Don't bundle unrelated cleanup into the fix.
 
-Build it with the method in the `implement` skill (`../implement/SKILL.md`, relative to this skill's folder; read its Method and Rules while building sections): a fix that changes observable behaviour gets its failing test first, at the seam the user approved in Phase A. The thread is the slice, and the commit below is its save point.
+Build it with the method in the `implement` skill (`../implement/SKILL.md`, relative to this skill's folder). Read its Method and Rules while building sections. A fix that changes observable behaviour gets its failing test first, at the seam the user approved in Phase A. The thread is the slice, and the commit below is its save point.
 
 ### b. Commit
 

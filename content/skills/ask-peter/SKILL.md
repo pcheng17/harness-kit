@@ -19,9 +19,9 @@ The route most work travels. You have an idea and want it built.
 1. **`/grill-with-docs`** - sharpen the idea by interview. Start here when you **have a codebase**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. It runs the `/grilling` primitive underneath.
 2. **Branch - is this a multi-session build?**
    - **Yes** → **`/to-spec`** (turn the thread into a spec) → **`/to-tickets`** (split the spec into tracer-bullet tickets, each declaring its **blocking edges**). Work the tickets blockers-first, **`/clear`ing context between each one**: start a fresh session per ticket and kick off **`/implement-ticket`** by passing it the single ticket to work on. Each ticket is self-contained, so the last one's context is disposable.
-   - **No** → **`/implement`** right here, in the same context window: the change alone, on the branch you're on.
+   - **No** → **`/implement`** right here, in the same context window. It builds the change alone, on the branch you're on.
 
-   **`/implement`** is the build itself: it drives **`/tdd`** internally - one red-green-refactor slice at a time - commits each green slice as a save point, and reports evidence for each acceptance criterion. It stops there. **`/implement-ticket`** is the playbook around it: fetch the ticket, take a worktree, `/implement`, one **`/code-review`** pass (Standards + Spec + Correctness) with its fixes, then open the PR and stop for you. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, **`/code-simplification`** on its own to tidy a working change, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
+   **`/implement`** is the build itself. It drives **`/tdd`** internally, one red-green-refactor slice at a time, commits each green slice as a save point, and reports evidence for each acceptance criterion. It stops there. **`/implement-ticket`** is the playbook around it. It fetches the ticket, takes a worktree, runs `/implement` and one **`/code-review`** pass (Standards + Spec + Correctness) with its fixes, then opens the PR and stops for you. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, **`/code-simplification`** on its own to tidy a working change, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
 
    When the work goes up as a pull request, **`/pr`** shapes the body: the smallest visual that shows the change, before/after evidence that it works, and a one-way or two-way door call. It's model-invoked, so the agent reaches for it whenever it writes a PR.
 
@@ -35,10 +35,10 @@ The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-diction
 
 ## Playbooks
 
-A **playbook** sequences other skills and owns the lifecycle around them: worktree, review loop, PR. The skills it sequences stay usable on their own, and you pick the playbook; nothing chains one playbook into the next.
+A **playbook** sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. The skills it sequences stay usable on their own. You pick the playbook, and nothing chains one playbook into the next.
 
-- **`/implement-ticket`** - one ticket to an open PR (step 2 of the main flow).
-- **`/review-pr`** - a bounded review-and-fix loop: at most 3 reviews, each fix re-reviewed, never merges. On a named PR it runs `/code-review` publishing threads, then `/address-pr-comments` with you deciding each thread; on a local ref it reviews report-only and fixes with `/implement`.
+- **`/implement-ticket`** - takes one ticket to an open PR (step 2 of the main flow).
+- **`/review-pr`** - runs a bounded review-and-fix loop. It runs at most 3 reviews, re-reviews each fix, and never merges. On a named PR it runs `/code-review` publishing threads, then `/address-pr-comments` with you deciding each thread. On a local ref it reviews report-only and fixes with `/implement`.
 
 ## On-ramps
 
