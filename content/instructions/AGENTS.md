@@ -18,8 +18,7 @@
 
 ## Worktrees
 
-- When you need a worktree (a skill asks for one or I do), take it with the `worktree-slots` skill rather than any built-in worktree tool, and park it with `wt.sh park` when you stop working in it.
-- When a repo's `AGENTS.md` prescribes a different worktree recipe, follow the repo.
+- When I ask for a worktree, take it with the `worktree-slots` skill (`~/.claude/skills/worktree-slots/SKILL.md`; `~/.agents/skills/worktree-slots/SKILL.md` on Pi and Codex) rather than any built-in worktree tool, unless the repo's `AGENTS.md` prescribes its own recipe.
 
 ## Work Queue
 

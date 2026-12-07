@@ -4,4 +4,4 @@ description: A relentless interview to sharpen a plan or design, which also crea
 disable-model-invocation: true
 ---
 
-Load the `grilling` and `domain-modeling` skills (on Claude Code, call the Skill tool twice, once for each; elsewhere, read each one's `SKILL.md`), then run a grilling session using the domain-modeling discipline.
+Read the `grilling` and `domain-modeling` skills (`../grilling/SKILL.md` and `../domain-modeling/SKILL.md`, relative to this skill's folder), then run a grilling session using the domain-modeling discipline.
