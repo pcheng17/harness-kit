@@ -54,14 +54,14 @@ A starting situation that generates work, then merges onto the main flow.
 Not feature work - upkeep.
 
 - **`/improve-codebase-architecture`**: Run whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
-- **`/dod`**: Data-oriented design for **hot paths**: start from the data and its access patterns, do the back-of-the-envelope cache and memory math, and restructure around the most common case. Reach for it when designing or reviewing performance-critical code (a per-frame system, a physics step, a loop over large N); leave cold code alone.
+- **`/dod`**: Data-oriented design for **hot paths**. Start from the data and its access patterns, do the back-of-the-envelope cache and memory math, and restructure around the most common case. Reach for it when designing or reviewing performance-critical code (a per-frame system, a physics step, a loop over large N); leave cold code alone.
 
 ## Vocabulary underneath
 
 Two model-invoked references that run *beneath* the other skills - each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
-- **`/domain-modeling`**: Sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
-- **`/codebase-design`**: The deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd`, `/code-simplification`, and `/improve-codebase-architecture` all speak it.
+- **`/domain-modeling`**: Sharpen the project's *domain* language. Challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
+- **`/codebase-design`**: The deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*, meaning a lot of behaviour behind a small interface at a clean seam. `/tdd`, `/code-simplification`, and `/improve-codebase-architecture` all speak it.
 
 ## Phase boundaries
 
@@ -80,15 +80,15 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 The steps around a PR once the code is written.
 
 - **`/pr`**: The template for a PR body (see step 2 of the main flow).
-- **`/address-pr-comments`**: Work through a PR's unresolved review threads with you: discuss every thread and get your decision first, then one commit per thread and a reply linking the commit. It never resolves threads; that's left to the reviewer.
-- **`/resolve-merge-conflict`**: Finish an in-progress merge or rebase: read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
+- **`/address-pr-comments`**: Work through a PR's unresolved review threads with you. Discuss every thread and get your decision first, then one commit per thread and a reply linking the commit. It never resolves threads; that's left to the reviewer.
+- **`/resolve-merge-conflict`**: Finish an in-progress merge or rebase. Read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
 
 ## Standalone
 
 Off the main flow entirely.
 
-- **`/grilling`**: The interview primitive itself: numbered rounds, each asking every question that doesn't depend on another still-open one, with a recommended answer for each; facts are the agent's job and decisions are yours. `/grill-with-docs` is the named way in, and `/triage` and `/improve-codebase-architecture` both run it internally. Reach for it directly when you want the interview with no paper trail - a plan, a design, a piece of writing with no repo under it.
-- **`/research`**: Delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs` - research feeds the thinking, it doesn't replace it.
+- **`/grilling`**: The interview primitive itself, run in numbered rounds, each asking every question that doesn't depend on another still-open one, with a recommended answer for each; facts are the agent's job and decisions are yours. `/grill-with-docs` is the named way in, and `/triage` and `/improve-codebase-architecture` both run it internally. Reach for it directly when you want the interview with no paper trail - a plan, a design, a piece of writing with no repo under it.
+- **`/research`**: Delegate reading legwork to a **background agent**. It investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs` - research feeds the thinking, it doesn't replace it.
 - **`/writing-for-agents`**: The reference for writing documents agents consume: skills, `AGENTS.md` / `CLAUDE.md`, pointed-at docs. Model-invoked, so the agent loads it whenever it creates or edits one; `/retro` loads it too.
 
 ## Precondition

@@ -9,7 +9,7 @@ disable-model-invocation: true
 Work through a pull/merge request's unresolved review threads in **two phases**:
 
 1. **Discuss**: Scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
-2. **Execute**: Carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
+2. **Execute**: Carry out the agreed plan. Make one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
 
 The commit reply is the handoff to `code-review`: it identifies a fix awaiting verification, not a closed thread. This skill leaves resolution to the reviewer.
 

@@ -7,7 +7,7 @@ Three-axis review of the diff between the working state and a fixed point:
 
 - **Standards**: Does the code conform to this repo's documented coding standards?
 - **Spec**: Does the code faithfully implement the originating ticket / spec?
-- **Correctness**: Does the code work: no bugs, unhandled failures, or security holes?
+- **Correctness**: Does the code work, with no bugs, unhandled failures, or security holes?
 
 Each axis runs as a **parallel sub-agent** so they don't pollute each other's context, a fresh verifier then tries to refute each axis's findings, and this skill aggregates what survives. Start every sub-agent, reviewers and verifiers alike, with a fresh context window rather than a fork of this conversation: a fork would hand it the author's account of the work. A repo can add a **verification gate** (build, tests, coverage) through its review addendum; see step 3.
 
@@ -61,7 +61,7 @@ If `docs/agents/code-review.md` exists, it is the repo's **review addendum**: pe
 - **Standards sources**: Add the listed files to the standards sources.
 - **Lowered-bar patterns**: Append them to the lowered-bar check below.
 - **Mechanical checks**: Run the listed command(s) now, before spawning anything, with the fixed point from step 1 as the argument. Paste every line of stdout into the Standards brief verbatim so the sub-agent reports it rather than re-deriving it. Lines are hard findings unless the addendum marks a class of them as judgement calls. If a command fails to run (a bad argument or missing tool, as opposed to reporting findings), stop and report that instead of reviewing.
-- **Reviewer brief**: Append it to every reviewer brief: what this repo's maintainer weights most.
+- **Reviewer brief**: Append it to every reviewer brief. It says what this repo's maintainer weights most.
 - **Verification**: Run in step 4 as an extra sub-agent.
 
 A missing addendum is fine: the repo gets the generic review.
