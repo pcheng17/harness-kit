@@ -56,4 +56,4 @@ Report these items.
 - That you parked the slot. `wt.sh take <branch>` resumes it and `wt.sh prune` reclaims disk.
 - A suggestion to run `/retro` if the session felt bumpy.
 
-Then stop. The human starts any further review (`/review-pr`), approval, and merge.
+Then stop. The human starts any further review, approval, and merge.

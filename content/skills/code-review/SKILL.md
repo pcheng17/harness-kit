@@ -13,7 +13,7 @@ Each axis runs as a **parallel sub-agent** so they don't pollute each other's co
 
 Your **caller** is whoever gave you this work: the user, or the agent that briefed you. If you can't ask them mid-task, end your turn with the question.
 
-Use PR/MR thread history to verify past fixes, follow up on work still needed, and identify distinct new findings. Publish thread updates only if the caller explicitly invokes this skill for a named PR/MR or explicitly asks to publish updates on the selected PR/MR. A request for a review or opinion alone, including when the skill is model-selected or called by another agent, does not authorize publication. A user-invoked playbook run for a named PR/MR, with the user's go-ahead for publication, does. Report-only or read-only instructions override publication.
+Use PR/MR thread history to verify past fixes, follow up on work still needed, and identify distinct new findings. Publish thread updates only if the caller explicitly invokes this skill for a named PR/MR or explicitly asks to publish updates on the selected PR/MR. A request for a review or opinion alone, including when the skill is model-selected or called by another agent, does not authorize publication. Report-only or read-only instructions override publication.
 
 ## Process
 

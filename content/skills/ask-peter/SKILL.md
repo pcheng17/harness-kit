@@ -38,7 +38,6 @@ The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-diction
 A **playbook** sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. The skills it sequences stay usable on their own. You pick the playbook, and nothing chains one playbook into the next.
 
 - **`/implement-ticket`** - takes one ticket to an open PR (step 2 of the main flow).
-- **`/review-pr`** - runs a bounded review-and-fix loop. It runs at most 3 reviews, re-reviews each fix, and never merges. On a named PR it runs `/code-review` publishing threads, then `/address-pr-comments` with you deciding each thread. On a local ref it reviews report-only and fixes with `/implement`.
 
 ## On-ramps
 
@@ -81,7 +80,6 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 The steps around a PR once the code is written.
 
 - **`/pr`** - the template for a PR body (see step 2 of the main flow).
-- **`/review-pr`** - the playbook that loops review and fixes on a PR (see Playbooks).
 - **`/address-pr-comments`** - work through a PR's unresolved review threads with you: discuss every thread and get your decision first, then one commit per thread and a reply linking the commit. It never resolves threads; that's left to the reviewer.
 - **`/resolve-merge-conflict`** - finish an in-progress merge or rebase: read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
 
