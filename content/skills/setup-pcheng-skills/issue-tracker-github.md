@@ -9,7 +9,7 @@ Specs and tickets for this repo live as GitHub issues. Use the `gh` CLI for all 
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
+- **Close**: Post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 - **Blocking links**: `gh issue create ... --blocked-by <n>,<n>` sets native "blocked by" links at creation; `gh issue edit <number> --add-blocked-by <n>` / `--remove-blocked-by <n>` change them later. Both take issue numbers, so no `gh api` call or issue ID lookup is needed. A ticket is unblocked when every blocker is closed.
 - **Count open blockers**: `gh api repos/{owner}/{repo}/issues/<number> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). To name them: `gh issue view <number> --json blockedBy --jq '[.blockedBy.nodes[] | select(.state == "OPEN") | .number]'`. Unfiltered, `blockedBy` also lists closed blockers.
 - **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards. Without sub-issues, put `Part of #<parent>` at the top of the child body.

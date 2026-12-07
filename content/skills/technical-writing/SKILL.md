@@ -31,10 +31,10 @@ Write so a tired engineer understands on the first read.
 
 One document, one mode. Don't mix modes. Split and link instead.
 
-- **Tutorial: learning by doing.** Say what the learner will build. Every step produces a visible result, and you say what they should see. Explanation gets one clause and a link.
-- **How-to: steps to a goal.** Solve the reader's problem. Assume competence. Action only. Allow forks. Name the guide by the task.
-- **Reference: facts for lookup.** Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
-- **Explanation: understanding and why.** One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
+- **Tutorial**: Learning by doing. Say what the learner will build. Every step produces a visible result, and you say what they should see. Explanation gets one clause and a link.
+- **How-to**: Steps to a goal. Solve the reader's problem. Assume competence. Action only. Allow forks. Name the guide by the task.
+- **Reference**: Facts for lookup. Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
+- **Explanation**: Understanding and why. One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
 
 ## Write sentences to the reader (Google developer style)
 
@@ -46,6 +46,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 - Link with words that say where the link goes.
 - Headings carry the point, in sentence case. One h1 per page, no skipped levels.
 - Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
+- Write a list item's bold lead-in as `**Label**: Text`, with the colon outside the bold and a capital letter after it.
 - Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
 
 ## Make statements load one at a time (STE rules)

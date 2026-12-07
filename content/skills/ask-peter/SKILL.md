@@ -16,7 +16,7 @@ A **flow** is a path through the skills. Most paths run along one **main flow**,
 
 The route most work travels. You have an idea and want it built.
 
-1. **`/grill-with-docs`** - sharpen the idea by interview. Start here when you **have a codebase**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. It runs the `/grilling` primitive underneath.
+1. **`/grill-with-docs`**: Sharpen the idea by interview. Start here when you **have a codebase**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. It runs the `/grilling` primitive underneath.
 2. **Branch - is this a multi-session build?**
    - **Yes** → **`/to-spec`** (turn the thread into a spec) → **`/to-tickets`** (split the spec into tracer-bullet tickets, each declaring its **blocking edges**). Work the tickets blockers-first, **`/clear`ing context between each one**: start a fresh session per ticket and kick off **`/implement-ticket`** by passing it the single ticket to work on. Each ticket is self-contained, so the last one's context is disposable.
    - **No** → **`/implement`** right here, in the same context window. It builds the change alone, on the branch you're on.
@@ -37,7 +37,7 @@ The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-diction
 
 A **playbook** sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. The skills it sequences stay usable on their own. You pick the playbook, and nothing chains one playbook into the next.
 
-- **`/implement-ticket`** - takes one ticket to an open PR (step 2 of the main flow).
+- **`/implement-ticket`**: Takes one ticket to an open PR (step 2 of the main flow).
 
 ## On-ramps
 
@@ -53,25 +53,25 @@ A starting situation that generates work, then merges onto the main flow.
 
 Not feature work - upkeep.
 
-- **`/improve-codebase-architecture`** - run whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
-- **`/dod`** - data-oriented design for **hot paths**: start from the data and its access patterns, do the back-of-the-envelope cache and memory math, and restructure around the most common case. Reach for it when designing or reviewing performance-critical code (a per-frame system, a physics step, a loop over large N); leave cold code alone.
+- **`/improve-codebase-architecture`**: Run whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities**; picking one _generates an idea_ you can take into the main flow at `/grill-with-docs`. It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
+- **`/dod`**: Data-oriented design for **hot paths**. Start from the data and its access patterns, do the back-of-the-envelope cache and memory math, and restructure around the most common case. Reach for it when designing or reviewing performance-critical code (a per-frame system, a physics step, a loop over large N); leave cold code alone.
 
 ## Vocabulary underneath
 
 Two model-invoked references that run *beneath* the other skills - each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
 
-- **`/domain-modeling`** - sharpen the project's *domain* language: challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
-- **`/codebase-design`** - the deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*: a lot of behaviour behind a small interface at a clean seam. `/tdd`, `/code-simplification`, and `/improve-codebase-architecture` all speak it.
+- **`/domain-modeling`**: Sharpen the project's *domain* language. Challenge a fuzzy term, resolve an overloaded word ("account" doing three jobs), record a hard-to-reverse decision as an ADR. It's the active discipline `/grill-with-docs` drives to keep `GLOSSARY.md` a clean glossary.
+- **`/codebase-design`**: The deep-module vocabulary (module, interface, depth, seam, adapter, leverage, locality) for designing a module's *shape*, meaning a lot of behaviour behind a small interface at a clean seam. `/tdd`, `/code-simplification`, and `/improve-codebase-architecture` all speak it.
 
 ## Phase boundaries
 
 A **phase** is a chunk of work inside a session: the grilling, the implementation, the QA. At the **boundary** between two of them you have five options, and picking between them is the fuzziest decision in this whole map:
 
-- **Continue** - stay put. Costs nothing, loses nothing.
-- **`/clear`** (built-in) - empty the window, when nothing here matters to what's next.
-- **`/handoff`** - write a portable markdown file. Narrow: only for a **new harness**, a **new directory**, a **colleague**, or forking a side task **mid-phase**. What it buys is portability.
-- **Sub-agent** - send a tightly-scoped task to its own window and get a report back.
-- **`/compact`** (built-in) - compress this context and carry on from the summary. The **default**, at the bottom of the tree rather than the first reach.
+- **Continue**: Stay put. Costs nothing, loses nothing.
+- **`/clear`** (built-in): Empty the window, when nothing here matters to what's next.
+- **`/handoff`**: Write a portable markdown file. Narrow: only for a **new harness**, a **new directory**, a **colleague**, or forking a side task **mid-phase**. What it buys is portability.
+- **Sub-agent**: Send a tightly-scoped task to its own window and get a report back.
+- **`/compact`** (built-in): Compress this context and carry on from the summary. The **default**, at the bottom of the tree rather than the first reach.
 
 Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five questions, the reasoning behind each branch, and why the primary-source cost makes **Continue** the one to rule out first. Make the decision **at** a boundary; mid-phase, continue or split the rest into sub-agents.
 
@@ -79,17 +79,17 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 
 The steps around a PR once the code is written.
 
-- **`/pr`** - the template for a PR body (see step 2 of the main flow).
-- **`/address-pr-comments`** - work through a PR's unresolved review threads with you: discuss every thread and get your decision first, then one commit per thread and a reply linking the commit. It never resolves threads; that's left to the reviewer.
-- **`/resolve-merge-conflict`** - finish an in-progress merge or rebase: read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
+- **`/pr`**: The template for a PR body (see step 2 of the main flow).
+- **`/address-pr-comments`**: Work through a PR's unresolved review threads with you. Discuss every thread and get your decision first, then one commit per thread and a reply linking the commit. It never resolves threads; that's left to the reviewer.
+- **`/resolve-merge-conflict`**: Finish an in-progress merge or rebase. Read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
 
 ## Standalone
 
 Off the main flow entirely.
 
-- **`/grilling`** - the interview primitive itself: numbered rounds, each asking every question that doesn't depend on another still-open one, with a recommended answer for each; facts are the agent's job and decisions are yours. `/grill-with-docs` is the named way in, and `/triage` and `/improve-codebase-architecture` both run it internally. Reach for it directly when you want the interview with no paper trail - a plan, a design, a piece of writing with no repo under it.
-- **`/research`** - delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs` - research feeds the thinking, it doesn't replace it.
-- **`/writing-for-agents`** - the reference for writing documents agents consume: skills, `AGENTS.md` / `CLAUDE.md`, pointed-at docs. Model-invoked, so the agent loads it whenever it creates or edits one; `/retro` loads it too.
+- **`/grilling`**: The interview primitive itself, run in numbered rounds, each asking every question that doesn't depend on another still-open one, with a recommended answer for each; facts are the agent's job and decisions are yours. `/grill-with-docs` is the named way in, and `/triage` and `/improve-codebase-architecture` both run it internally. Reach for it directly when you want the interview with no paper trail - a plan, a design, a piece of writing with no repo under it.
+- **`/research`**: Delegate reading legwork to a **background agent**. It investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs` - research feeds the thinking, it doesn't replace it.
+- **`/writing-for-agents`**: The reference for writing documents agents consume: skills, `AGENTS.md` / `CLAUDE.md`, pointed-at docs. Model-invoked, so the agent loads it whenever it creates or edits one; `/retro` loads it too.
 
 ## Precondition
 

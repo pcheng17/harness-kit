@@ -11,9 +11,9 @@ Genuine externalities:
 
 ## What NOT to mock
 
-- **The math/physics itself.** Don't mock the solver, the broad-phase collision detector, or the integrator to test code that depends on them - that tests your mock's behavior, not the engine's. Use a real (possibly simplified/deterministic) `Simulation`, not a stub.
-- **Your own database, in integration tests.** Use a real instance (test container, in-memory Postgres, sqlite) - a mocked DB can't catch a broken query or a migration mismatch.
-- **Internal collaborators reachable through the public interface under test.** If `Simulation::step()` calls into `ConstraintSolver` internally, test `step()`'s observable output - don't mock `ConstraintSolver` to check it "was called."
+- **The math/physics itself**: Don't mock the solver, the broad-phase collision detector, or the integrator to test code that depends on them - that tests your mock's behavior, not the engine's. Use a real (possibly simplified/deterministic) `Simulation`, not a stub.
+- **Your own database, in integration tests**: Use a real instance (test container, in-memory Postgres, sqlite) - a mocked DB can't catch a broken query or a migration mismatch.
+- **Internal collaborators reachable through the public interface under test**: If `Simulation::step()` calls into `ConstraintSolver` internally, test `step()`'s observable output - don't mock `ConstraintSolver` to check it "was called."
 
 ## C++ patterns
 

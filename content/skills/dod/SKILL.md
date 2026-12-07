@@ -41,19 +41,19 @@ Reason in cache lines, not big-O. Rough numbers for a modern x64-class machine:
 
 For the hot loop, estimate:
 
-- **Bytes read per iteration vs. bytes actually used.** A 64-byte line pulled in to read one 4-byte field is ~94% waste. That waste ratio, not the arithmetic, is usually the whole story - an L2 miss costs an order of magnitude more than a square root.
-- **Cycles of real work per cache line read.** If work-per-line ≈ cost-per-line-read (~200 cycles), you're balanced; far under it, you're memory-bound and data layout is the lever.
+- **Bytes read per iteration vs. bytes actually used**: A 64-byte line pulled in to read one 4-byte field is ~94% waste. That waste ratio, not the arithmetic, is usually the whole story - an L2 miss costs an order of magnitude more than a square root.
+- **Cycles of real work per cache line read**: If work-per-line ≈ cost-per-line-read (~200 cycles), you're balanced; far under it, you're memory-bound and data layout is the lever.
 
 ### 3. Restructure the data around the most common case
 
 Solve the statistically common case first, not the most generic one. Standard moves, in the order to try them:
 
-- **Split hot from cold.** Pull the fields the hot transform actually reads into their own packed arrays/structs (SoA over AoS). Keys separate from values; positions separate from names and debug strings.
-- **Process in batches sized to cache lines.** Take arrays/counts as arguments, not single objects. Pick batch multiples that fill whole lines with no slack.
-- **Hoist decisions out of the loop.** A bool or switch checked per-element inside a hot loop is last-minute decision-making - the caller almost always already knows the answer. Split into separate arrays/functions per state (e.g. roots vs. children) and let the caller dispatch once. Store same-state items together so per-item state flags disappear entirely.
-- **Kill bools in hot structs.** One bit occupying a byte, pushing hot fields onto a second cache line, is paying ~200 cycles to read one bit. Turn states into separate lists or bit-packed batch masks.
-- **Move work off the hot path in time.** Precompute offline, hash strings at build time, generate code for statically-knowable results, or schedule rare events into a future command buffer instead of re-checking them every frame. The best code is code that doesn't need to run at all.
-- **Help the compiler with the 10% it can see.** Hoist invariant reads (especially member variables and globals) into locals outside loops. The compiler reasons about registers and instruction selection - roughly 10% of the problem; memory layout, the other 90%, is yours.
+- **Split hot from cold**: Pull the fields the hot transform actually reads into their own packed arrays/structs (SoA over AoS). Keys separate from values; positions separate from names and debug strings.
+- **Process in batches sized to cache lines**: Take arrays/counts as arguments, not single objects. Pick batch multiples that fill whole lines with no slack.
+- **Hoist decisions out of the loop**: A bool or switch checked per-element inside a hot loop is last-minute decision-making - the caller almost always already knows the answer. Split into separate arrays/functions per state (e.g. roots vs. children) and let the caller dispatch once. Store same-state items together so per-item state flags disappear entirely.
+- **Kill bools in hot structs**: One bit occupying a byte, pushing hot fields onto a second cache line, is paying ~200 cycles to read one bit. Turn states into separate lists or bit-packed batch masks.
+- **Move work off the hot path in time**: Precompute offline, hash strings at build time, generate code for statically-knowable results, or schedule rare events into a future command buffer instead of re-checking them every frame. The best code is code that doesn't need to run at all.
+- **Help the compiler with the 10% it can see**: Hoist invariant reads (especially member variables and globals) into locals outside loops. The compiler reasons about registers and instruction selection - roughly 10% of the problem; memory layout, the other 90%, is yours.
 
 ### 4. Verify
 
