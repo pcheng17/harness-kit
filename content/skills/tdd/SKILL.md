@@ -1,6 +1,7 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: "Build a behaviour test-first in red-green-refactor slices at agreed seams."
+disable-model-invocation: true
 ---
 
 # Test-Driven Development
