@@ -4,7 +4,7 @@
 
 ## Writing Style
 
-- Never use em dashes. Always use hyphens instead.
+- Never use em dashes, en dashes, or hyphens as dashes. Use a period or a comma instead.
 - Before writing a doc, PR body, or commit message, read the `technical-writing` skill and follow it. It is user-invoked, so read its file: `~/.claude/skills/technical-writing/SKILL.md` on Claude Code, `~/.agents/skills/technical-writing/SKILL.md` on Pi and Codex.
 
 ## Subagent Preference
