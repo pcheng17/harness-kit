@@ -8,8 +8,8 @@ disable-model-invocation: true
 
 Work through a pull/merge request's unresolved review threads in **two phases**:
 
-1. **Discuss** - scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
-2. **Execute** - carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
+1. **Discuss**: scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
+2. **Execute**: carry out the agreed plan: one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
 
 The commit reply is the handoff to `code-review`: it identifies a fix awaiting verification, not a closed thread. This skill leaves resolution to the reviewer.
 
@@ -66,9 +66,9 @@ Get an explicit decision using the active harness's structured question tool whe
 
 Present these options:
 
-- **Apply** - apply your suggestion as described.
-- **Skip** - the user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
-- **Reply to reviewer** - draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
+- **Apply**: apply your suggestion as described.
+- **Skip**: the user will handle it manually; leave the thread completely untouched (no code change, no reply). Don't re-ask about it later in this same run.
+- **Reply to reviewer**: draft a reply beginning with `Clarification requested:` and stating the question instead of changing code. The user approves the exact text.
 
 Put your recommended option first and append `(Recommended)` to its label. This may be **Reply to reviewer** rather than **Apply** when the request is ambiguous or contested.
 
@@ -143,9 +143,9 @@ For each `reply` thread, re-fetch it and post the user-approved clarification on
 
 Summarize:
 
-- **Addressed** - each thread with its commit link
-- **Replied to reviewer** - each thread with the gist of the reply
-- **Skipped** - threads left untouched at the user's direction
+- **Addressed**: each thread with its commit link
+- **Replied to reviewer**: each thread with the gist of the reply
+- **Skipped**: threads left untouched at the user's direction
 
 Do **not** resolve/close any thread - that's the reviewer's call.
 

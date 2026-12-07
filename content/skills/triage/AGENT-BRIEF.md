@@ -21,10 +21,10 @@ The issue may sit in `ready-for-agent` for days or weeks. The codebase will chan
 
 Describe **what** the system should do, not **how** to implement it. The agent will explore the codebase fresh and make its own implementation decisions.
 
-- **Good:** "The `SkillConfig` type should accept an optional `schedule` field of type `CronExpression`"
-- **Bad:** "Open src/types/skill.ts and add a schedule field on line 42"
-- **Good:** "When a user runs `/triage` with no arguments, they should see a summary of issues needing attention"
-- **Bad:** "Add a switch statement in the main handler function"
+- **Good**: "The `SkillConfig` type should accept an optional `schedule` field of type `CronExpression`"
+- **Bad**: "Open src/types/skill.ts and add a schedule field on line 42"
+- **Good**: "When a user runs `/triage` with no arguments, they should see a summary of issues needing attention"
+- **Bad**: "Add a switch statement in the main handler function"
 
 ### Verified absence claims
 
@@ -34,8 +34,8 @@ Before stating that something is absent ("nothing checks X", "no caller does Y")
 
 The agent needs to know when it's done. Every agent brief must have concrete, testable acceptance criteria. Each criterion should be independently verifiable.
 
-- **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
-- **Bad:** "Triage should work correctly"
+- **Good**: "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
+- **Bad**: "Triage should work correctly"
 
 ### Explicit scope boundaries
 

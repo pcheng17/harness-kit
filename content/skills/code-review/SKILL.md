@@ -5,9 +5,9 @@ description: Review the changes since a fixed point (commit, branch, tag, merge-
 
 Three-axis review of the diff between the working state and a fixed point:
 
-- **Standards** - does the code conform to this repo's documented coding standards?
-- **Spec** - does the code faithfully implement the originating ticket / spec?
-- **Correctness** - does the code work: no bugs, unhandled failures, or security holes?
+- **Standards**: does the code conform to this repo's documented coding standards?
+- **Spec**: does the code faithfully implement the originating ticket / spec?
+- **Correctness**: does the code work: no bugs, unhandled failures, or security holes?
 
 Each axis runs as a **parallel sub-agent** so they don't pollute each other's context, a fresh verifier then tries to refute each axis's findings, and this skill aggregates what survives. Start every sub-agent, reviewers and verifiers alike, with a fresh context window rather than a fork of this conversation: a fork would hand it the author's account of the work. A repo can add a **verification gate** (build, tests, coverage) through its review addendum; see step 3.
 
@@ -23,7 +23,7 @@ Run `git fetch` first so remote refs are current, then resolve the fixed point f
 
 - **A ref** (commit SHA, branch, tag, `main`, `HEAD~5`) - use it as given.
 - **A PR/MR** (number or link) - look up its base branch, head branch, published head SHA, and body (`gh pr view <n> --json baseRefName,headRefName,headRefOid,body` on GitHub). The fixed point is `origin/<base>`.
-- **Nothing** - use the current branch's open PR/MR to find the base, if any; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Treat an inferred PR/MR as report-only unless the caller explicitly asks to publish. State the choice in the report.
+- **Nothing**: use the current branch's open PR/MR to find the base, if any; otherwise use the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Treat an inferred PR/MR as report-only unless the caller explicitly asks to publish. State the choice in the report.
 
 Then choose the review target and diff:
 
@@ -58,41 +58,41 @@ Search the repo for every file that documents how code should be written. When `
 
 If `docs/agents/code-review.md` exists, it is the repo's **review addendum**: per-repo input this skill cannot infer (architecture docs, language-specific lowered-bar moves, deterministic checks, build and test commands). Read it and apply each section it has:
 
-- **Standards sources** - add the listed files to the standards sources.
-- **Lowered-bar patterns** - append them to the lowered-bar check below.
-- **Mechanical checks** - run the listed command(s) now, before spawning anything, with the fixed point from step 1 as the argument. Paste every line of stdout into the Standards brief verbatim so the sub-agent reports it rather than re-deriving it. Lines are hard findings unless the addendum marks a class of them as judgement calls. If a command fails to run (a bad argument or missing tool, as opposed to reporting findings), stop and report that instead of reviewing.
-- **Reviewer brief** - append it to every reviewer brief: what this repo's maintainer weights most.
-- **Verification** - run in step 4 as an extra sub-agent.
+- **Standards sources**: add the listed files to the standards sources.
+- **Lowered-bar patterns**: append them to the lowered-bar check below.
+- **Mechanical checks**: run the listed command(s) now, before spawning anything, with the fixed point from step 1 as the argument. Paste every line of stdout into the Standards brief verbatim so the sub-agent reports it rather than re-deriving it. Lines are hard findings unless the addendum marks a class of them as judgement calls. If a command fails to run (a bad argument or missing tool, as opposed to reporting findings), stop and report that instead of reviewing.
+- **Reviewer brief**: append it to every reviewer brief: what this repo's maintainer weights most.
+- **Verification**: run in step 4 as an extra sub-agent.
 
 A missing addendum is fine: the repo gets the generic review.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below - a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation - and, like any standard here, skip anything tooling already enforces.
+- **The repo overrides**: A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
+- **Always a judgement call**: Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation - and, like any standard here, skip anything tooling already enforces.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
 
-- **Mysterious Name** - a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code** - the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy** - a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps** - the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession** - a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches** - the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery** - one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change** - one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality** - abstraction, parameters, hooks, or flexibility added for needs the spec doesn't have: an option no caller sets, an interface with one implementation. → delete it; inline back until a real need shows.
-- **Lazy Element** - a helper, class, or interface the change adds that doesn't earn its keep: it has one caller and reads no clearer than its inlined body. → inline it.
-- **Message Chains** - long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man** - a class, function, or layer that mostly just delegates onward: it fails the deletion test (delete it and no complexity reappears in its callers). → cut it, call the real target direct.
-- **Refused Bequest** - a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
+- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
+- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
+- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
+- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
+- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
+- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
+- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
+- **Speculative Generality**: abstraction, parameters, hooks, or flexibility added for needs the spec doesn't have: an option no caller sets, an interface with one implementation. → delete it; inline back until a real need shows.
+- **Lazy Element**: a helper, class, or interface the change adds that doesn't earn its keep: it has one caller and reads no clearer than its inlined body. → inline it.
+- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
+- **Middle Man**: a class, function, or layer that mostly just delegates onward: it fails the deletion test (delete it and no complexity reappears in its callers). → cut it, call the real target direct.
+- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
 The Standards axis also carries the **lowered-bar check**. An agent facing a red check tends to take the cheapest road to green, so flag each of these the diff introduces as a hard finding, even where tooling would otherwise catch it:
 
-- **Threshold moved** - a coverage or performance budget lowered, a lint rule or severity relaxed, a check dropped from CI.
-- **Test weakened** - `.skip`/`xfail` added, a test file deleted, assertions removed from a test that stayed.
-- **Checker silenced** - a new suppression (`@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`, `istanbul ignore`, `nosemgrep`).
-- **Work unfinished** - a stub that throws, an empty `catch`, a `TODO` where the implementation should be.
+- **Threshold moved**: a coverage or performance budget lowered, a lint rule or severity relaxed, a check dropped from CI.
+- **Test weakened**: `.skip`/`xfail` added, a test file deleted, assertions removed from a test that stayed.
+- **Checker silenced**: a new suppression (`@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`, `istanbul ignore`, `nosemgrep`).
+- **Work unfinished**: a stub that throws, an empty `catch`, a `TODO` where the implementation should be.
 
 ### 4. Spawn the sub-agents in parallel
 
