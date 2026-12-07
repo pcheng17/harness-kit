@@ -15,7 +15,7 @@ A pointer does two jobs: state what the material is, and list the **branches** t
 
 - **Front-load the leading word**: the pointer is where it does its triggering work.
 - **One trigger per branch**: Synonyms that rename a single branch are one branch written twice; collapse them and keep only genuinely distinct branches.
-- **Cut identity the body already carries**
+- **Cut identity the body already carries.**
 
 ## The two loads
 

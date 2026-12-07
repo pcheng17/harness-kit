@@ -68,7 +68,7 @@ When designing an interface, ask:
 
 Good interfaces make testing natural:
 
-1. **Accept dependencies, don't create them**
+1. **Accept dependencies, don't create them.**
 
    ```cpp
    // Testable
@@ -80,7 +80,7 @@ Good interfaces make testing natural:
    }
    ```
 
-2. **Return results, don't produce side effects**
+2. **Return results, don't produce side effects.**
 
    ```cpp
    // Testable
