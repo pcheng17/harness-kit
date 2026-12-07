@@ -18,10 +18,10 @@ The route most work travels. You have an idea and want it built.
 
 1. **`/grill-with-docs`** - sharpen the idea by interview. Start here when you **have a codebase**: it's stateful, retaining what it learns in `GLOSSARY.md` and ADRs. It runs the `/grilling` primitive underneath.
 2. **Branch - is this a multi-session build?**
-   - **Yes** → **`/to-spec`** (turn the thread into a spec) → **`/to-tickets`** (split the spec into tracer-bullet tickets, each declaring its **blocking edges**). Work the tickets blockers-first, **`/clear`ing context between each one**: start a fresh session per ticket and kick off **`/implement`** by passing it the spec and the single ticket to work on. Each ticket is self-contained, so the last one's context is disposable.
-   - **No** → **`/implement`** right here, in the same context window.
+   - **Yes** → **`/to-spec`** (turn the thread into a spec) → **`/to-tickets`** (split the spec into tracer-bullet tickets, each declaring its **blocking edges**). Work the tickets blockers-first, **`/clear`ing context between each one**: start a fresh session per ticket and kick off **`/implement-ticket`** by passing it the single ticket to work on. Each ticket is self-contained, so the last one's context is disposable.
+   - **No** → **`/implement`** right here, in the same context window. It builds the change alone, on the branch you're on.
 
-   Either way, **`/implement`** builds each ticket by driving **`/tdd`** internally - one red-green-refactor slice at a time - and closes out with **`/code-review`**, a three-axis review (Standards + Spec + Correctness) of the diff, before opening the PR. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, **`/code-simplification`** on its own to tidy a working change, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
+   **`/implement`** is the build itself. It drives **`/tdd`** internally, one red-green-refactor slice at a time, commits each green slice as a save point, and reports evidence for each acceptance criterion. It stops there. **`/implement-ticket`** is the playbook around it. It fetches the ticket, takes a worktree, runs `/implement` and one **`/code-review`** pass (Standards + Spec + Correctness) with its fixes, then opens the PR and stops for you. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, **`/code-simplification`** on its own to tidy a working change, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
 
    When the work goes up as a pull request, **`/pr`** shapes the body: the smallest visual that shows the change, before/after evidence that it works, and a one-way or two-way door call. It's model-invoked, so the agent reaches for it whenever it writes a PR.
 
@@ -29,15 +29,21 @@ The route most work travels. You have an idea and want it built.
 
 ### Context hygiene
 
-Keep steps 1-2 in **one unbroken context window** - don't compact or clear until after `/to-tickets` - so the grilling, spec, and tickets all build on the same thinking. Each `/implement` then starts fresh, working from the ticket. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
+Keep steps 1-2 in **one unbroken context window** - don't compact or clear until after `/to-tickets` - so the grilling, spec, and tickets all build on the same thinking. Each `/implement-ticket` then starts fresh, working from the ticket. Run `/retro` in the session it's looking back on, before you clear; after clearing, point it at that session's log instead.
 
 The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-tickets`, don't push on degraded - `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
+
+## Playbooks
+
+A **playbook** sequences other skills and owns the lifecycle around them: the worktree, the review loop, and the PR. The skills it sequences stay usable on their own. You pick the playbook, and nothing chains one playbook into the next.
+
+- **`/implement-ticket`** - takes one ticket to an open PR (step 2 of the main flow).
 
 ## On-ramps
 
 A starting situation that generates work, then merges onto the main flow.
 
-- **Bugs and requests piling up** → **`/triage`**. It moves issues (and external PRs, when the tracker config opts them in) through triage roles and produces agent-ready issues, which **`/implement`** later picks up.
+- **Bugs and requests piling up** → **`/triage`**. It moves issues (and external PRs, when the tracker config opts them in) through triage roles and produces agent-ready issues, which **`/implement-ticket`** later picks up.
 
   Triage is only for issues **you didn't create** - bug reports, incoming feature requests, anything that arrives raw. Tickets that `/to-tickets` produced are already agent-ready, so **don't triage them**.
 
