@@ -361,7 +361,16 @@ def codex_home() -> Path:
         candidate = Path(expanded)
         if not candidate.is_absolute():
             raise KitError("CODEX_HOME must be an absolute path")
-        resolved = Path(os.path.abspath(candidate))
+        absolute = Path(os.path.abspath(candidate))
+        # home() resolves HOME, so a HOME spelled through a symlinked
+        # ancestor (macOS /var -> /private/var) would never contain this
+        # path. Rebase only the HOME prefix onto the physical HOME; the
+        # components below HOME stay unresolved for the symlink walk.
+        spelled_home = Path(os.path.abspath(os.path.expanduser(os.environ["HOME"])))
+        if absolute.is_relative_to(spelled_home):
+            resolved = user_home / absolute.relative_to(spelled_home)
+        else:
+            resolved = absolute
     if resolved == user_home or len(resolved.parts) <= len(user_home.parts):
         raise KitError(f"CODEX_HOME resolves to a suspiciously shallow path: {resolved}")
     try:

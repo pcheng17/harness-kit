@@ -717,6 +717,20 @@ class HarnessKitTests(unittest.TestCase):
         self.assertIn("symlinked ancestor", result.stderr)
         self.assertFalse((self.path / "commands").exists())
 
+    def test_codex_home_accepts_home_spelled_through_symlinked_ancestor(self) -> None:
+        real_home = self.path / "real/home"
+        (real_home / "codex-target").mkdir(parents=True)
+        (real_home / "codex-link").symlink_to(real_home / "codex-target", target_is_directory=True)
+        alias = self.path / "alias"
+        alias.symlink_to(self.path / "real", target_is_directory=True)
+        environment = {"HOME": str(alias / "home"), "CODEX_HOME": str(alias / "home/codex")}
+        result = invoke(self.sandbox, "install", "--harness", "codex", "--component", "agents", environment_override=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((real_home / "codex/agents/scout.toml").is_symlink())
+        rejected = invoke(self.sandbox, "preview", "--harness", "codex", "--component", "agents", environment_override={**environment, "CODEX_HOME": str(alias / "home/codex-link")})
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("symlinked ancestor", rejected.stderr)
+
     def test_codex_generated_file_ancestors_fail_closed_without_mutation(self) -> None:
         for relative in (".generated", ".generated/codex"):
             with self.subTest(relative=relative):
