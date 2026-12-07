@@ -27,7 +27,7 @@ Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescr
 
 On every run, fetch all review threads with their full comment history and resolution state (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). Classify each thread from its history, oldest comment first:
 
-1. **Resolved** on the platform: skip.
+1. **Resolved on the platform**: Skip.
 2. **Awaiting verification**: A fix marker follows the latest actionable reviewer request, with no later reply that asks for more work or requests evidence needed to verify the fix. Skip until that happens; acknowledgements do not reset this state.
 3. **Awaiting clarification**: A `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
 4. **Actionable**: An open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
