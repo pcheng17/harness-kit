@@ -16,13 +16,13 @@ policy:
   allow_implicit_invocation: false
 ```
 
-This disables implicit invocation in Codex while retaining explicit `$skill-name` invocation. Model-invoked skills can omit the file because `allow_implicit_invocation` defaults to `true`. Harness Kit links each whole skill directory, including this metadata.
+This disables implicit invocation in Codex while retaining explicit `$skill-name` invocation. Model-invoked skills can omit the file because `allow_implicit_invocation` defaults to `true`. Skills are installed as whole directories, so this metadata goes with them.
 
 Pick model-invocation only when the agent must reach the skill on its own. Invocation decides only discovery: every skill can read every other skill by path. If it only ever fires by hand, make it user-invoked and pay no context load.
 
 ## Reaching another skill
 
-When a step needs another skill, name it by path, relative to the calling skill's folder: Read the `grilling` skill (`../grilling/SKILL.md`, relative to this skill's folder). Use this form for every skill, user-invoked or model-invoked. Reading a file works on Claude Code, Pi, and Codex alike, and a harness's skill-loading tool refuses a user-invoked skill. Harness Kit links skill directories as siblings, so `../<name>/SKILL.md` resolves on every harness. A step needing two skills names two paths: Read the `grilling` skill (`../grilling/SKILL.md`) and the `domain-modeling` skill (`../domain-modeling/SKILL.md`). (Recorded as ADR 0004 in harness-kit.)
+When a step needs another skill, name it by path, relative to the calling skill's folder: Read the `grilling` skill (`../grilling/SKILL.md`, relative to this skill's folder). Use this form for every skill, user-invoked or model-invoked. Reading a file works on Claude Code, Pi, and Codex alike, and a harness's skill-loading tool refuses a user-invoked skill. Skill directories are installed as siblings, so `../<name>/SKILL.md` resolves on every harness. A step needing two skills names two paths: Read the `grilling` skill (`../grilling/SKILL.md`) and the `domain-modeling` skill (`../domain-modeling/SKILL.md`). (Recorded as ADR 0004 in harness-kit.)
 
 A skill read by path skips the features only Claude Code's tool-based loading applies: `allowed-tools`, `context: fork`, `$ARGUMENTS`, and `` !`cmd` `` expansion. Keep those out of any skill another skill reaches.
 

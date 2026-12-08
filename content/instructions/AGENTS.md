@@ -1,6 +1,4 @@
-# Global Agent Instructions
-
-- Scratch scripts start with `set -euo pipefail`. Inline shell commands can skip it, so chain every step to the steps that depend on it with `&&`, `mktemp` and `cd` included; a new line runs even after the line above fails.
+- Scratch scripts start with `set -euo pipefail`. Inline shell commands chain every step with `&&`.
 
 ## Writing Style
 

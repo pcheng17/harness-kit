@@ -1,6 +1,7 @@
 ---
 name: dod
-description: Apply data-oriented design (DoD) when designing or reviewing performance-critical code - analyze the data and its access patterns first, reason about cache lines and memory cost with back-of-the-envelope math, and restructure hot paths around the most statistically common case. Use when the user says "data-oriented design", "/dod", "DoD review", "cache-friendly", "SoA vs AoS", "why is this loop slow", or wants a hot path, game/simulation system, or data-heavy transform designed or optimized the Mike Acton way.
+description: "Data-oriented design for hot paths: start from the data, do the cache and memory math, and restructure around the common case."
+disable-model-invocation: true
 ---
 
 # Data-Oriented Design
