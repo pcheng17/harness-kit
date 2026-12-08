@@ -22,7 +22,7 @@ lock_path=""
 lock_held=0
 
 usage() {
-    echo "usage: $0 take <branch> | park [path] | list | prune [--keep k]" >&2
+    echo "usage: $0 take <branch> | take --detach <ref> | park [path] | list | prune [--keep k]" >&2
     exit 2
 }
 
@@ -336,16 +336,25 @@ follow_origin() {
     fi
 }
 
-# Puts <branch> in a slot and prints the slot path last on stdout.
+# Puts <branch> in a slot, or with --detach <commit> puts that commit there detached, and prints
+# the slot path last on stdout.
 take() {
-    local branch="$1" existing k path slot_branch locked registered branch_exists=0 remote_exists=0
+    local branch="$1" commit="" existing k path slot_branch locked registered branch_exists=0 remote_exists=0
     local chosen="" chosen_branch="" created=0 rc=0
-    git check-ref-format --branch "$branch" >/dev/null || die "invalid branch name '$branch'"
+    if [ "$1" = --detach ]; then
+        branch=""
+        commit="$2"
+    else
+        git check-ref-format --branch "$branch" >/dev/null || die "invalid branch name '$branch'"
+    fi
     # Held from here, so a concurrent take of the same branch sees this one's slot.
     acquire_lock
 
-    existing="$(git -C "$primary" worktree list --porcelain |
-        awk -v ref="branch refs/heads/$branch" '/^worktree / { w = substr($0, 10) } $0 == ref { print w }')"
+    existing=""
+    if [ -n "$branch" ]; then
+        existing="$(git -C "$primary" worktree list --porcelain |
+            awk -v ref="branch refs/heads/$branch" '/^worktree / { w = substr($0, 10) } $0 == ref { print w }')"
+    fi
     # A live worktree is left alone, so its branch is not fast-forwarded to origin.
     if [ -n "$existing" ]; then
         echo "worktree: $branch is already checked out" >&2
@@ -359,12 +368,14 @@ take() {
         fetch_base
         # Asking origin directly ignores a stale origin/<branch> whose remote branch is gone; exit 2
         # means absent, anything else nonzero is a failure, not a reason to fork from the base.
-        git -C "$primary" ls-remote --exit-code origin "refs/heads/$branch" >/dev/null || rc=$?
-        case "$rc" in
-            0) remote_exists=1 ;;
-            2) ;;
-            *) die "cannot ask origin about $branch (git ls-remote exit $rc)" ;;
-        esac
+        if [ -n "$branch" ]; then
+            git -C "$primary" ls-remote --exit-code origin "refs/heads/$branch" >/dev/null || rc=$?
+            case "$rc" in
+                0) remote_exists=1 ;;
+                2) ;;
+                *) die "cannot ask origin about $branch (git ls-remote exit $rc)" ;;
+            esac
+        fi
         # The explicit refspec updates origin/<branch> even under a narrow fetch config.
         if [ "$remote_exists" -eq 1 ]; then
             git -C "$primary" fetch --quiet origin "+refs/heads/$branch:refs/remotes/origin/$branch" ||
@@ -374,7 +385,7 @@ take() {
         if [ "$primary_bare" -eq 0 ]; then
             git -C "$primary" submodule foreach --quiet 'git fetch --quiet origin'
         fi
-        if git -C "$primary" show-ref --verify --quiet "refs/heads/$branch"; then
+        if [ -n "$branch" ] && git -C "$primary" show-ref --verify --quiet "refs/heads/$branch"; then
             branch_exists=1
         fi
 
@@ -406,7 +417,9 @@ take() {
         fi
 
         if [ -n "$chosen" ]; then
-            if [ "$branch_exists" -eq 1 ]; then
+            if [ -n "$commit" ]; then
+                git -C "$chosen" checkout --detach "$commit"
+            elif [ "$branch_exists" -eq 1 ]; then
                 # A failed checkout leaves the slot as it was: unlocked, and still free or done.
                 git -C "$chosen" checkout "$branch"
                 if [ "$remote_exists" -eq 1 ]; then
@@ -429,7 +442,9 @@ take() {
                 k=$((k + 1))
             done
             chosen="$(slot_path "$k")"
-            if [ "$branch_exists" -eq 1 ]; then
+            if [ -n "$commit" ]; then
+                git -C "$primary" worktree add --detach "$chosen" "$commit"
+            elif [ "$branch_exists" -eq 1 ]; then
                 # A refused add creates no slot.
                 git -C "$primary" worktree add "$chosen" "$branch"
                 if [ "$remote_exists" -eq 1 ]; then
@@ -445,7 +460,8 @@ take() {
             warn_disk_use
             created=1
         fi
-        git -C "$primary" worktree lock --reason "$branch" "$chosen"
+        # A detached slot is unlocked only when free, so the lock is what keeps it busy until parked.
+        git -C "$primary" worktree lock --reason "${branch:-detached at $commit}" "$chosen"
         # The git lock now claims the slot, so a slow hook need not keep other runs waiting.
         release_lock
         # The slot is locked first so a failed hook leaves it held for the branch.
@@ -597,7 +613,19 @@ prune() {
 command="$1"
 shift
 case "$command" in
-    take) [ $# -eq 1 ] || usage; find_primary .; take "$1" ;;
+    take)
+        if [ "${1:-}" = --detach ]; then
+            [ $# -eq 2 ] || usage
+            # Resolved here, in the caller's worktree, so per-worktree refs such as FETCH_HEAD work.
+            commit="$(git rev-parse --verify --quiet "$2^{commit}")" || die "cannot resolve '$2' to a commit"
+            find_primary .
+            take --detach "$commit"
+        else
+            [ $# -eq 1 ] || usage
+            find_primary .
+            take "$1"
+        fi
+        ;;
     park)
         [ $# -le 1 ] || usage
         [ "$(git -C "${1:-.}" rev-parse --is-bare-repository 2>/dev/null)" != true ] ||

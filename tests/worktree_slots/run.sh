@@ -935,5 +935,80 @@ out="$(take feat/f 2>"$T/err")"
 check "locked slot skipped" [ "$(tail -n1 <<<"$out")" = "$(slot 04)" ]
 check "says it is locked" grep -q "skipping detached slot $(slot 00): locked" "$T/err"
 
+echo "== take --detach of a ref that does not resolve fails, claiming no slot"
+setup
+take feat/x >/dev/null 2>&1
+(cd "$(slot 00)" && "$SCRIPT" park >/dev/null 2>&1)
+free_head="$(git -C "$(slot 00)" rev-parse HEAD)"
+# A PR head origin publishes but the primary has not fetched yet.
+git -C "$T/seed" commit -q --allow-empty -m pr7
+git -C "$T/seed" push -q origin HEAD:refs/pull/7/head
+pr7="$(git -C "$T/seed" rev-parse HEAD)"
+branches_before="$(git -C "$P" for-each-ref refs/heads)"
+for ref in "$pr7" no-such-ref; do
+    out="$(take --detach "$ref" 2>"$T/err")"; rc=$?
+    check "$ref: fails" [ $rc -ne 0 ]
+    check "$ref: names the ref" grep -q "cannot resolve '$ref' to a commit" "$T/err"
+    check "$ref: prints no path" [ -z "$out" ]
+done
+check "free slot 00 left unlocked" not is_locked "$(slot 00)"
+check "free slot 00 left where it was" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$free_head" ]
+check "no slot 01" [ ! -e "$(slot 01)" ]
+(cd "$P" && "$SCRIPT" take --detach >/dev/null 2>&1); rc=$?
+check "take --detach without a ref is a usage error" [ $rc -eq 2 ]
+
+echo "== take --detach puts a commit in the free slot, held and without a new branch"
+git -C "$P" fetch -q origin refs/pull/7/head
+out="$(take --detach "$pr7" 2>/dev/null)"; rc=$?
+check "exit 0" [ $rc -eq 0 ]
+check "stdout is only slot 00" [ "$out" = "$(slot 00)" ]
+check "slot 00 detached" [ "$(head_branch "$(slot 00)")" = detached ]
+check "slot 00 at the commit" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$pr7" ]
+check "slot 00 locked" is_locked "$(slot 00)"
+check "slot 00 clean" [ -z "$(git -C "$(slot 00)" status --porcelain --ignore-submodules=none)" ]
+check "no new local branch" [ "$(git -C "$P" for-each-ref refs/heads)" = "$branches_before" ]
+
+echo "== a held detached slot is skipped by take and take --detach"
+out="$(take feat/y 2>/dev/null)"
+check "take of a branch skips it, creates 01" [ "$(tail -n1 <<<"$out")" = "$(slot 01)" ]
+branches_before="$(git -C "$P" for-each-ref refs/heads)"
+out="$(take --detach "$pr7" 2>/dev/null)"
+check "take --detach skips it, creates 02" [ "$out" = "$(slot 02)" ]
+check "new slot 02 at the commit" [ "$(git -C "$(slot 02)" rev-parse HEAD)" = "$pr7" ]
+check "new slot 02 locked" is_locked "$(slot 02)"
+check "new slot 02 has its submodule" [ -e "$(slot 02)/extern/proto/.git" ]
+check "take --detach made no new local branch" [ "$(git -C "$P" for-each-ref refs/heads)" = "$branches_before" ]
+
+echo "== park frees a detached slot and the next take reuses it"
+(cd "$(slot 00)" && "$SCRIPT" park >/dev/null 2>&1); rc=$?
+check "park succeeds" [ $rc -eq 0 ]
+check "slot 00 unlocked" not is_locked "$(slot 00)"
+check "slot 00 at origin/main" [ "$(git -C "$(slot 00)" rev-parse HEAD)" = "$(git -C "$P" rev-parse origin/main)" ]
+out="$(take feat/z 2>/dev/null)"
+check "take reuses slot 00" [ "$(tail -n1 <<<"$out")" = "$(slot 00)" ]
+
+echo "== take --detach resolves the ref in the caller's worktree"
+git -C "$T/seed" commit -q --allow-empty -m pr8
+git -C "$T/seed" push -q origin HEAD:refs/pull/8/head
+pr8="$(git -C "$T/seed" rev-parse HEAD)"
+# FETCH_HEAD is per worktree: slot 01's names pr8 while the primary's names something else.
+git -C "$(slot 01)" fetch -q origin refs/pull/8/head
+check "setup: primary's FETCH_HEAD is not pr8" [ "$(git -C "$P" rev-parse FETCH_HEAD)" != "$pr8" ]
+(cd "$(slot 02)" && "$SCRIPT" park >/dev/null 2>&1)
+out="$(cd "$(slot 01)" && "$SCRIPT" take --detach FETCH_HEAD 2>/dev/null)"; rc=$?
+check "exit 0" [ $rc -eq 0 ]
+check "reuses free slot 02" [ "$out" = "$(slot 02)" ]
+check "slot 02 at slot 01's FETCH_HEAD" [ "$(git -C "$(slot 02)" rev-parse HEAD)" = "$pr8" ]
+
+echo "== take --detach holds the repository lock"
+setup; pause_stub
+take feat/x >/dev/null 2>&1; wt park "$(slot 00)" >/dev/null 2>&1
+head="$(git -C "$P" rev-parse origin/main)"
+race checkout "take --detach $head" "take feat/b"
+check "both takes exit 0" [ "$ra $rb" = "0 0" ]
+check "detached take got slot 00" [ "$oa" = "$(slot 00)" ]
+check "branch take got slot 01" [ "$ob" = "$(slot 01)" ]
+check "branch take said once that it was waiting" waited_once
+
 echo
 if [ $fails -eq 0 ]; then echo "ALL PASSED"; rm -rf "${universes[@]}"; else echo "$fails FAILED (kept ${universes[*]})"; exit 1; fi

@@ -27,7 +27,7 @@ Run `git fetch` first so remote refs are current, then resolve the fixed point f
 
 Then choose the review target and diff:
 
-- **Published PR/MR**: Use `git diff <fixed-point>...<published-head-sha>`. Reviewers and verifiers must read files and run checks from a clean checkout of that exact SHA, even in report-only mode. Check out the PR/MR branch or fast-forward it only if this leaves local work undisturbed. If the caller named the PR/MR or asked to publish and you cannot use that SHA safely, stop. An inferred PR/MR with differing local work falls back to a local review, with no proposed or published thread dispositions.
+- **Published PR/MR**: Use `git diff <fixed-point>...<published-head-sha>`. Reviewers and verifiers must read files and run checks from a clean checkout of that exact SHA, even in report-only mode. An inferred PR/MR with differing local work falls back to a local review, with no proposed or published thread dispositions. Otherwise, unless the current checkout is already clean at that SHA, review in a separate worktree so local work stays undisturbed. Unless the repo prescribes its own recipe, load the `worktree-slots` skill. Fetch the head (`git fetch origin pull/<number>/head` on GitHub, `merge-requests/<number>/head` on GitLab), then run its `scripts/wt.sh take --detach <published-head-sha>` and `cd` to the path it prints last. If that SHA cannot be fetched, stop. The worktree is then the **reviewed checkout**.
 - **Local, clean tree**: Use `git diff <fixed-point>...HEAD`.
 - **Local, dirty tree**: Use `git diff $(git merge-base <fixed-point> HEAD)`, which adds staged and unstaged changes to the committed ones. List untracked files with `git ls-files --others --exclude-standard` beside the diff command so reviewers read them whole. Note in the report that uncommitted work was included.
 
@@ -104,6 +104,7 @@ Spawn every sub-agent (Standards, Spec, Correctness, and Verification when the a
 
 Every reviewer brief also carries these shared rules:
 
+- The **checkout rule**: "Read files and run checks only in `<reviewed checkout path>`." (Fill in its absolute path.)
 - The existing PR/MR threads from step 2, if any, with: "Check each open issue on your axis against the current head, including outdated anchors. Use the latest actionable request and any fix marker as leads, not proof. Return the thread ID, verdict (fixed, still open, or unclear), and evidence. Look for distinct new issues within the scope selected in step 2, including defects introduced by fixes. If a finding matches a resolved thread, report the thread ID and the evidence that the issue recurred instead of listing it as new."
 - The addendum's Reviewer brief, if any.
 - The **scratch rule**: "Do scratch work in your own `mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX"`, and never write into a directory you didn't create."
@@ -130,13 +131,14 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 **Verification sub-agent** - only when the addendum has a Verification section. Include:
 
 - The addendum's Verification section in full and the diff command, along with the saved diff as described above.
-- The brief: "Run each command in order from the repository root. Report pass or fail per command; on a failure, quote the first relevant lines of output and stop. Facts only, no review commentary. Under 200 words."
+- Step 4's checkout rule.
+- The brief: "Run each command in order from that checkout's root. Report pass or fail per command; on a failure, quote the first relevant lines of output and stop. Facts only, no review commentary. Under 200 words."
 
 ### 5. Verify the findings
 
 Spawn one fresh verifier per axis that returned findings, all in the same turn. Give each the same saved diff as in step 4, the diff command, the untracked-file list, that axis's sources (the spec for Spec, the standards files for Standards), and the axis's findings - not the reviewer's reasoning beyond each finding itself. Standards findings that are judgement calls and mechanical-check lines go through unverified; send only the rest.
 
-The brief: step 4's scratch rule, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle). Stay under <word cap> words." (The same cap as the reviewers.)
+The brief: step 4's scratch and checkout rules, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle). Stay under <word cap> words." (The same cap as the reviewers.)
 
 Verification is done when every sent finding has a verdict. Drop refuted findings, mark unclear ones as **disputed**, and keep confirmed ones as reported. Before updating an existing thread, verify the proposed disposition against the current code and, when relevant, reproduce the original failure or run its regression. The lead accounts for every open thread, including ones no reviewer claimed. A fix marker, renamed file, or outdated anchor alone does not justify resolution.
 
@@ -166,6 +168,8 @@ Present the reports under `## Standards`, `## Spec`, and `## Correctness` headin
 For a PR/MR, record the exact reviewed head and effective base SHAs and whether this was a full or scoped pass. List thread outcomes (resolved, reopened, followed up, left open, and newly posted), with links where possible. In report-only mode, label proposed updates as such. Note any failed updates. On a re-review, say explicitly whether anything still needs to change before merge, and separate optional notes from requested work.
 
 End with a one-line summary: total findings per axis (and how many step 5 refuted), the worst issue _within each axis_ (if any), and whether verification passed when it ran. Don't pick a single winner across axes - that's the reranking the separation exists to prevent.
+
+Once the report and any publishing are done, or whenever the review stops early, park any worktree you took in step 1 with `wt.sh park <path>`.
 
 ## Why separate axes
 
