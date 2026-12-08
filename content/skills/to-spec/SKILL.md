@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, and edit it with the `technical-writing` skill (`../technical-writing/SKILL.md`, relative to this skill's folder). Then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, and edit it with the `technical-writing` skill (on Claude Code, call the Skill tool with "technical-writing"; elsewhere, read its `SKILL.md`). Then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
 
