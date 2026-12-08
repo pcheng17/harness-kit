@@ -1,7 +1,6 @@
 ---
 name: technical-writing
-description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax."
-disable-model-invocation: true
+description: "Technical-writing standard: Diátaxis structure, Google developer style, STE, Global English. Use when writing or editing a doc, a PR body, or a commit message."
 metadata:
   credits:
     skill: technical-writing
