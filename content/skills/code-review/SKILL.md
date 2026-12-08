@@ -1,6 +1,7 @@
 ---
 name: code-review
-description: Review the changes since a fixed point (commit, branch, tag, merge-base, or PR) along three axes - Standards (does the code follow this repo's documented coding standards?), Spec (does the code match what the originating ticket/spec asked for?), and Correctness (does the code work?). Runs each axis in a parallel sub-agent, verifies the findings, and reports the axes side by side. Use for a branch, work-in-progress changes, "review since X", or a PR review or re-review. Reports by default; publishes thread updates when explicitly invoked for a named PR/MR or asked to publish.
+description: "Three-axis review (Standards, Spec, Correctness) of the changes since a fixed point or of a PR, with verified findings."
+disable-model-invocation: true
 ---
 
 Three-axis review of the diff between the working state and a fixed point:
