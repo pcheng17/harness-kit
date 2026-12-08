@@ -21,7 +21,7 @@ The commit reply is the handoff to `code-review`: it identifies a fix awaiting v
 
 If the user didn't name one, default to the PR/MR associated with the current branch. Confirm before proceeding if there's any doubt which one they mean. Use [REVIEW-THREADS.md](REVIEW-THREADS.md) to choose the review surface. Carry the PR/MR's host, project, and number into every thread lookup.
 
-Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescribes its own recipe, load the `worktree-slots` skill (on Claude Code, call the Skill tool with "worktree-slots"; elsewhere, read its `SKILL.md`), take the worktree with its `scripts/wt.sh take <branch>` and `cd` to the path it prints last. Pull the latest. **Stop** if there are uncommitted changes (`git status --porcelain` is non-empty) and ask the user to commit or stash before continuing.
+Do all work in a separate worktree on the PR/MR's branch. Unless the repo prescribes its own recipe, load the `worktree-slots` skill, take the worktree with its `scripts/wt.sh take <branch>` and `cd` to the path it prints last. Pull the latest. **Stop** if there are uncommitted changes (`git status --porcelain` is non-empty) and ask the user to commit or stash before continuing.
 
 ## 2. Fetch every thread and filter to candidates
 

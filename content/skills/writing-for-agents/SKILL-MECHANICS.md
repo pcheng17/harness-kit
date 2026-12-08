@@ -24,7 +24,7 @@ Shared reference that two user-invoked skills both need can live in neither: wit
 
 ## Reaching another skill
 
-When a step needs a model-invoked skill, write: Load the `grilling` skill (on Claude Code, call the Skill tool with "grilling"; elsewhere, read its `SKILL.md`). Only Claude Code has a Skill tool; Pi and Codex list each skill's `SKILL.md` path and load it by reading the file. A bare `/grilling` or "run the `grilling` skill" often fails to load it. A step needing two skills names two loads: Load the `grilling` and `domain-modeling` skills (on Claude Code, call the Skill tool twice, once for each; elsewhere, read each one's `SKILL.md`). (This rule is recorded as an ADR in harness-kit.)
+When a step needs a model-invoked skill, write the load as an instruction whose verb is "Load", after any condition: "Load the `grilling` skill." Each harness already gives the model its list of model-invoked skills and a way to load one: Claude Code through its Skill tool, Pi and Codex by reading the listed `SKILL.md`. A passing mention ("edit it with the `grilling` skill"), "run the `grilling` skill", or a bare `/grilling` often fails to load it. A step needing two skills names both: "Load the `grilling` and `domain-modeling` skills." A step that hands a skill to a sub-agent gives the sub-agent that skill's absolute `SKILL.md` path instead. (Recorded as ADR 0004 in harness-kit.)
 
 A user-invoked skill can't be loaded this way. When a step needs one the user must drive as its own session, tell the user to run it: "If not, tell the user to run `/setup-pcheng-skills`." When a step needs its method inline, name it by path (see Playbooks). Router prose that names skills for the human to pick from isn't invoking anything, so it keeps `/name` labels.
 

@@ -171,4 +171,4 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 ## Final pass
 
-Edit the finished body with the `technical-writing` skill (on Claude Code, call the Skill tool with "technical-writing"; elsewhere, read its `SKILL.md`). This step is done when every rule in that skill that applies to a PR body holds.
+Load the `technical-writing` skill and edit the finished body with it. This step is done when every rule in that skill that applies to a PR body holds.
