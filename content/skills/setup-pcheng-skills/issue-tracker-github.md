@@ -38,4 +38,4 @@ Create a GitHub issue.
 
 Read it as in **Read an issue** above.
 
-An agent brief comment (from the `triage` skill) is the contract: where it and the issue body disagree, the newest brief wins.
+An agent brief comment (from `/triage`) is the contract: where it and the issue body disagree, the newest brief wins.

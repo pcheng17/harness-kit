@@ -34,4 +34,4 @@ Create a GitLab issue.
 
 Run `glab issue view <number> --comments`.
 
-An agent brief comment (from the `triage` skill) is the contract: where it and the issue body disagree, the newest brief wins.
+An agent brief comment (from `/triage`) is the contract: where it and the issue body disagree, the newest brief wins.

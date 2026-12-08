@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Implement ticket
 
-This skill is a **playbook**. It sequences other skills and owns the lifecycle around them, and each skill owns its own method. Skills are named by path, relative to this skill's folder. When a step names one, read its `SKILL.md` in full and follow it for that step only, then return here. A composed skill's own "stop" ends that step and returns here, unless it is a question for the user.
+This skill is a **playbook**. It sequences other skills and owns the lifecycle around them, and each skill owns its own method. Skills are named by path, relative to this skill's folder. When a step names one, read its `SKILL.md` in full and follow it for that step only, then return here. After compaction, re-read this playbook and the `SKILL.md` of the step you are in before you continue. A composed skill's own "stop" ends that step and returns here, unless it is a question for the user.
 
 Your **caller** is the user who invoked this playbook. If you can't ask them mid-task, end your turn with the question.
 
@@ -35,7 +35,7 @@ Follow the `code-review` skill (`../code-review/SKILL.md`), report-only. Pass it
 
 ### 6. Fix the findings
 
-Fix every finding the review reports, using the `implement` skill's method, each fix its own save point. Treat overbuilt code (Speculative Generality, Middle Man, Lazy Element) like any other finding. Fix a disputed finding once you substantiate it with a test or the code that shows it. Otherwise list it in the report as unresolved.
+Fix every finding the review reports, using the method of the `implement` skill (`../implement/SKILL.md`), each fix its own save point. Treat overbuilt code (Speculative Generality, Middle Man, Lazy Element) like any other finding. Fix a disputed finding once you substantiate it with a test or the code that shows it. Otherwise list it in the report as unresolved.
 
 When any fix changes behaviour, give the fix commits' diff to one fresh Correctness reviewer, briefed as in `code-review` step 4, and fix what it finds. Run at most **2** such re-checks. Fix what the second finds and list those fixes in the report as not re-checked. This step is done when the full suite is green on the last fix.
 

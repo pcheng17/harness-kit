@@ -31,7 +31,7 @@ Before changing or deleting each candidate, apply **Chesterton's Fence**: say wh
 
 ### 4. Keep modules deep
 
-Simplify toward **deep modules**, in the `codebase-design` vocabulary:
+Simplify toward **deep modules**, in the vocabulary of the `codebase-design` skill (`../codebase-design/SKILL.md`):
 
 - The **interface** stays fixed for anything that predates the fixed point, any seam the caller says was agreed, and anything a test calls. An interface new in this change and called only by other code in the change can be reshaped or collapsed once the user agrees (step 3). An extracted helper is private to the module it came from.
 - To remove a layer, apply the **deletion test**: inline a pass-through whose deletion makes complexity vanish; keep one that concentrates complexity for its callers.

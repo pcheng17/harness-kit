@@ -26,7 +26,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/` - does this skill's prior output already exist?
 - `.scratch/` - a sign that a local-markdown issue tracker convention is already in use
-- Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
+- Is `triage` installed? (Either `../triage/SKILL.md` exists, relative to this skill's folder, or `triage` is in your available skills.) This decides whether Section B runs at all.
 - Monorepo signals - a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
 ### 2. Present findings and ask
@@ -57,7 +57,7 @@ If, and only if, the user picked **Linear**, ask one follow-up:
 
 - **Which Linear team**: Ask the user, or authenticate the Linear MCP server first (if not already) and list teams via its tools so the user can pick from real options instead of typing a name from memory. Record the team (and project, if the user scopes to one) in `docs/agents/issue-tracker.md`.
 
-**Section B - Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
+**Section B - Triage label vocabulary.** Skip this section entirely if `triage` isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
 If it is installed, ask exactly one question:
 
