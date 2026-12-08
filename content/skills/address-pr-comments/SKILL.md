@@ -117,7 +117,7 @@ Build it with the method in the `implement` skill (`../implement/SKILL.md`, rela
 
 ### b. Commit
 
-One commit per thread. Follow this repo's/user's commit conventions, and format before committing (e.g. `git rbx format` in Roblox repos, or whatever this repo uses). The commit message should describe the change itself, not reference "PR comment #N" (that association lives in the reply, not the commit).
+One commit per thread. Follow this repo's/user's commit conventions, and format before committing with whatever this repo uses. The commit message should describe the change itself, not reference "PR comment #N" (that association lives in the reply, not the commit).
 
 If a single commit incidentally also resolves another open candidate (common when two reviewers flag the same code), that's fine - reply to both threads with the same commit link in step d rather than making a redundant commit. Track `thread_id → commit_sha`.
 
