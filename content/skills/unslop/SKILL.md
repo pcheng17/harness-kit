@@ -1,7 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from any writing.
-disable-model-invocation: true
+description: "Cut AI tells from writing. Use when editing prose a person will read."
 metadata:
   credits:
     skill: unslop
