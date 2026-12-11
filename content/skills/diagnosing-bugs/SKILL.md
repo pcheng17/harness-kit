@@ -110,9 +110,11 @@ Tool preference:
 
 **Tag every debug log** with a unique prefix, e.g. `[DEBUG-a4f2]`. Cleanup at the end becomes a single grep. Untagged logs survive; tagged logs die.
 
-**Perf branch.** For performance regressions, logs are usually wrong. Instead: establish a baseline measurement (timing harness, `performance.now()`, profiler, query plan), then bisect. Measure first, fix second.
+**Perf branch.** For performance regressions, logs are usually wrong. Instead, follow the `principle-explain-the-number` skill (`../principle-explain-the-number/SKILL.md`, relative to this skill's folder). Then establish a baseline measurement (timing harness, `performance.now()`, profiler, query plan) and bisect. Measure first, fix second.
 
 ## Phase 5: Fix + regression test
+
+Fix at the **root cause**: the first place the system made a wrong decision, or failed to handle a state it should handle. Ask whether the state that triggered the symptom is legitimate. If it is, handle it where the code broke. If it should never exist, find what produced it and fix that. A guard, retry, swallowed error, clamped value, or discarded state at the symptom hides the bug.
 
 Write the regression test **before the fix**, but only if there is a **correct seam** for it.
 
@@ -127,6 +129,9 @@ If a correct seam exists:
 3. Apply the fix.
 4. Watch it pass.
 5. Re-run the Phase 1 feedback loop against the original (un-minimised) scenario.
+6. Search for other places with the same fault and list them in the commit / PR message. Fix them in this change only when the user agrees.
+
+When a second fix fails the loop the same way as the first, follow the `principle-attack-the-premise` skill (`../principle-attack-the-premise/SKILL.md`) before writing a third.
 
 ## Phase 6: Cleanup
 
@@ -137,3 +142,4 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+- [ ] The commit / PR message proposes the cheap, always-on signal (an assertion, a log line, a metric) that would have shown the cause at first look
