@@ -1381,7 +1381,7 @@ class HarnessKitTests(unittest.TestCase):
         claude = (self.project / ".generated/claude/agents/builder.md").read_text()
         self.assertIn('model: "openai-codex/gpt-6-sol"\n', pi)
         self.assertIn('thinking: "high"\n', pi)
-        self.assertIn('model: "claude-opus-5-5"\n', claude)
+        self.assertIn('model: "claude-opus-5-6"\n', claude)
         self.assertIn('effort: "medium"\n', claude)
 
     def test_machine_policy_rejects_unknown_agent(self) -> None:
