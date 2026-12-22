@@ -863,11 +863,11 @@ class HarnessKitTests(unittest.TestCase):
     def test_checked_in_policy_requires_complete_defaults(self) -> None:
         policy = self.project / "config.toml"
         original = policy.read_text()
-        policy.write_text(original.replace('[agents.builder.codex]\nmodel = "gpt-6-sol"', '[agents.builder.codex]\nmodel = 42', 1))
+        policy.write_text(original.replace('[agents.builder.codex]\nmodel = "gpt-6.2-sol"', '[agents.builder.codex]\nmodel = 42', 1))
         result = invoke(self.sandbox, "preview", "--harness", "codex", "--component", "agents")
         self.assertEqual(result.returncode, 2)
         self.assertIn("model must be a non-empty single-line string", result.stderr)
-        policy.write_text(original.replace('[agents.builder.codex]\nmodel = "gpt-6-sol"\neffort = "medium"\n', '', 1))
+        policy.write_text(original.replace('[agents.builder.codex]\nmodel = "gpt-6.2-sol"\neffort = "medium"\n', '', 1))
         result = invoke(self.sandbox, "preview", "--harness", "codex", "--component", "agents")
         self.assertEqual(result.returncode, 2)
         self.assertIn("missing defaults", result.stderr)
@@ -1371,7 +1371,7 @@ class HarnessKitTests(unittest.TestCase):
         result = invoke(self.sandbox, "install", "--harness", "pi", "--component", "agents")
         self.assertEqual(result.returncode, 0, result.stderr)
         rendered = (self.project / ".generated/pi/agents/builder.md").read_text()
-        self.assertIn('model: "openai-codex/gpt-6-sol"', rendered)
+        self.assertIn('model: "openai-codex/gpt-6.2-sol"', rendered)
 
     def test_machine_policy_partial_override_preserves_other_defaults(self) -> None:
         self.write_machine_policy('[agents.builder.pi]\neffort = "high"\n')
@@ -1379,9 +1379,9 @@ class HarnessKitTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         pi = (self.project / ".generated/pi/agents/builder.md").read_text()
         claude = (self.project / ".generated/claude/agents/builder.md").read_text()
-        self.assertIn('model: "openai-codex/gpt-6-sol"\n', pi)
+        self.assertIn('model: "openai-codex/gpt-6.2-sol"\n', pi)
         self.assertIn('thinking: "high"\n', pi)
-        self.assertIn('model: "claude-opus-5-5"\n', claude)
+        self.assertIn('model: "claude-opus-5-6"\n', claude)
         self.assertIn('effort: "medium"\n', claude)
 
     def test_machine_policy_rejects_unknown_agent(self) -> None:
