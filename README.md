@@ -96,11 +96,11 @@ An optional `$XDG_CONFIG_HOME/harness-kit/config.toml` (falling back to `~/.conf
 
 ```toml
 [agents.researcher.pi]
-model = "openai-codex/gpt-6-sol"
+model = "openai-codex/gpt-6.2-sol"
 effort = "high"
 
 [agents.researcher.codex]
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 effort = "high"
 ```
 

@@ -23,15 +23,15 @@ effort = "medium"
 # Pi
 
 [agents.builder.pi]
-model = "openai-codex/gpt-6-sol"
+model = "openai-codex/gpt-6.2-sol"
 effort = "medium"
 
 [agents.debugger.pi]
-model = "openai-codex/gpt-6-sol"
+model = "openai-codex/gpt-6.2-sol"
 effort = "high"
 
 [agents.refuter.pi]
-model = "openai-codex/gpt-6-sol"
+model = "openai-codex/gpt-6.2-sol"
 effort = "high"
 
 [agents.researcher.pi]
@@ -45,15 +45,15 @@ effort = "medium"
 # Codex
 
 [agents.builder.codex]
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 effort = "medium"
 
 [agents.debugger.codex]
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 effort = "high"
 
 [agents.refuter.codex]
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 effort = "high"
 
 [agents.researcher.codex]
