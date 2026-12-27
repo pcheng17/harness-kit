@@ -7,12 +7,11 @@
 
 ## Subagent Preference
 
-- Prefer using subagents whenever a task can be meaningfully delegated.
-- For every non-trivial task, use at least one subagent unless delegation would clearly add no value.
-- Parallelize independent investigation, implementation, and review work when practical.
+- Use subagents for large pieces of work that are independent of each other, such as a wide multi-file investigation. Run those pieces in parallel.
+- Work directly when you can finish in a handful of tool calls, such as a few file reads, a few edits, or a simple search.
+- Brief a subagent precisely the first time, and do not redo its work once it reports back.
 - Use separate read-only reviewer subagents for important or risky changes.
 - Keep the parent agent responsible for coordination, synthesis, final verification, and communicating results.
-- Do not delegate trivial tasks where the overhead would outweigh the benefit.
 
 ## Worktrees
 
