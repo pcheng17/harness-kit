@@ -36,8 +36,6 @@ Note the commits with `git log <fixed-point>..<published-head-sha> --oneline` fo
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`). An empty diff (including untracked files) stops a local review. On a PR/MR, still check existing threads: a change may have been removed entirely.
 
-Set the **word cap** from the diff's size (`--shortstat` on the chosen diff command): 400 words per reviewer, 800 when insertions plus deletions exceed 1,000.
-
 ### 2. Identify the spec source
 
 Look for the originating spec, in this order:
@@ -109,7 +107,7 @@ Every reviewer brief also carries these shared rules:
 - The existing PR/MR threads from step 2, if any, with: "Check each open issue on your axis against the current head, including outdated anchors. Use the latest actionable request and any fix marker as leads, not proof. Return the thread ID, verdict (fixed, still open, or unclear), and evidence. Look for distinct new issues within the scope selected in step 2, including defects introduced by fixes. If a finding matches a resolved thread, report the thread ID and the evidence that the issue recurred instead of listing it as new."
 - The addendum's Reviewer brief, if any.
 - The **scratch rule**: "Do scratch work in your own `mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX"`, and never write into a directory you didn't create."
-- "Cite every finding's location as `path:line`; a requirement missing from the code cites its spec line instead, and mechanical-check lines stay as-is. Rank findings most severe first. Stay under <word cap> words; if the cap forces you to drop findings, end with how many lower-severity ones you left out." (Fill in the word cap from step 1.)
+- "Cite every finding's location as `path:line`; a requirement missing from the code cites its spec line instead, and mechanical-check lines stay as-is. Rank findings most severe first. Report every finding you can support, and give each one only the evidence a reader needs to check it."
 
 **Standards sub-agent prompt** - include:
 
@@ -133,13 +131,13 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 - The addendum's Verification section in full and the diff command, along with the saved diff as described above.
 - Step 4's checkout rule.
-- The brief: "Run each command in order from that checkout's root. Report pass or fail per command; on a failure, quote the first relevant lines of output and stop. Facts only, no review commentary. Under 200 words."
+- The brief: "Run each command in order from that checkout's root. Report pass or fail per command; on a failure, quote the first relevant lines of output and stop. Facts only, no review commentary."
 
 ### 5. Verify the findings
 
 Spawn one fresh verifier per axis that returned findings, all in the same turn. Give each the same saved diff as in step 4, the diff command, the untracked-file list, that axis's sources (the spec for Spec, the standards files for Standards), and the axis's findings - not the reviewer's reasoning beyond each finding itself. Standards findings that are judgement calls and mechanical-check lines go through unverified; send only the rest.
 
-The brief: step 4's scratch and checkout rules, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle). Stay under <word cap> words." (The same cap as the reviewers.)
+The brief: step 4's scratch and checkout rules, then "Try to disprove each finding against the actual code: read the cited lines and whatever they depend on. Return a verdict per finding: **confirmed** (you could not disprove it), **refuted** (quote the code that disproves it), or **unclear** (say what you couldn't settle)."
 
 Verification is done when every sent finding has a verdict. Drop refuted findings, mark unclear ones as **disputed**, and keep confirmed ones as reported. Before updating an existing thread, verify the proposed disposition against the current code and, when relevant, reproduce the original failure or run its regression. The lead accounts for every open thread, including ones no reviewer claimed. A fix marker, renamed file, or outdated anchor alone does not justify resolution.
 
