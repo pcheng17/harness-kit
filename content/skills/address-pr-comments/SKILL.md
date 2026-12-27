@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # Address PR Comments
 
-Work through a pull/merge request's unresolved review threads in **two phases**:
+Work through a pull/merge request's unresolved review threads, and the **body findings** in its latest `review-pr` reviews, in **two phases**:
 
-1. **Discuss**: Scan *every* unresolved thread, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
+1. **Discuss**: Scan *every* unresolved thread and body finding, then walk them one at a time. For each, show the context, offer an analysis and a concrete suggestion, and get the user's decision. **No code is touched in this phase.**
 2. **Execute**: Carry out the agreed plan. Make one commit per thread, push, then reply on each thread with a link to the commit that resolved it.
 
 The commit reply is the handoff to `code-review`: it identifies a fix awaiting verification, not a closed thread. This skill leaves resolution to the reviewer.
@@ -32,21 +32,33 @@ On every run, fetch all review threads with their full comment history and resol
 3. **Awaiting clarification**: A `Clarification requested:` reply asks the reviewer a question they have not answered. Skip until the reviewer answers it or changes the request.
 4. **Actionable**: An open thread has an unaddressed request, including a regression on a reopened thread or a request that can proceed after a clarification answer. Include it even when the anchor is outdated or its file moved or disappeared. Locate the issue in the current code; if you cannot, discuss whether to ask the reviewer for clarification.
 
-Distinguish fix markers from reviewer requests by their content, not by login: both agents may use the same account. Skip threads that contain no actionable request. Order candidates **oldest first** (by the thread's first comment), and summarize the latest request on each. If none remain, report "No unresolved review comments to address" and stop.
+Distinguish fix markers from reviewer requests by their content, not by login: both agents may use the same account. Skip threads that contain no actionable request. Order candidates **oldest first** (by the thread's first comment), and summarize the latest request on each.
+
+### Body findings
+
+`review-pr` lists some findings only in its review body: pre-existing bugs, nits found after the first review, findings outside the diff, and findings its two models did not settle. Read the body of its latest full review and of any partial review posted after it (see [REVIEW-THREADS.md](REVIEW-THREADS.md)). A full review replaces everything before it; a partial one ran with one model and can miss findings. Take every finding, including those inside `<details>`, and merge duplicates. The lists of earlier and other open threads are links to threads you already have.
+
+Check each body finding against the current code, since commits may have landed after the review, and drop the ones already fixed. Order the rest after the threads: `important`, then `pre_existing`, then `nit`.
+
+If no threads and no body findings remain, report "No unresolved review comments to address" and stop.
 
 ## Phase A - Discuss (no code changes)
 
 First, print a numbered summary so the user has the whole picture up front:
 
 ```
-Found {N} unresolved threads on {PR/MR ref}:
+Found {N} unresolved threads and {M} body findings on {PR/MR ref}:
 
 1. `{path}:{line}` - @{reviewer}: "{first ~80 chars}…"
 2. `{path}:{line}` - @{reviewer}: "{first ~80 chars}…"
 …
+
+In the review body:
+3. `{path}:{line}` - {severity}: "{first ~80 chars}…"
+…
 ```
 
-Then go through each candidate **one at a time**, in order. For each:
+Then go through each candidate **one at a time**, in order. Discuss the `nit` body findings together as one batch, with a recommendation for each. For each candidate:
 
 ### a. Show the full context
 
@@ -72,13 +84,15 @@ Present these options:
 
 Put your recommended option first and append `(Recommended)` to its label. This may be **Reply to reviewer** rather than **Apply** when the request is ambiguous or contested.
 
+A body finding has no thread, so offer only **Apply** and **Skip** for it. Recommend **Skip** for a `pre_existing` bug whose fix would widen the PR, and suggest a separate issue.
+
 The user provides a modified approach through the tool's automatic custom-answer path. Do not add `Modify approach`, `Other`, `Type something.`, or an equivalent option yourself when the structured tool supplies that path automatically.
 
 ### d. Record the decision
 
-Store a plan entry per thread - enough to execute without re-deciding:
+Store a plan entry per thread or body finding - enough to execute without re-deciding:
 
-- `thread_id`, `path`, `line`, the first comment's reply target (see [REVIEW-THREADS.md](REVIEW-THREADS.md)), `reviewer_login`, and the approved request's comment ID and text
+- `thread_id`, `path`, `line`, the first comment's reply target (see [REVIEW-THREADS.md](REVIEW-THREADS.md)), `reviewer_login`, and the approved request's comment ID and text. For a body finding: `path`, `line`, the finding's text, and the review's URL
 - `action`: one of `change`, `skip`, `reply`
 - `plan`: the agreed change description with the seam its test goes at, or the exact reply text
 
@@ -107,7 +121,7 @@ Use the structured question tool to ask the user to confirm before proceeding to
 
 Before implementing, check that the published head and approved threads still match the plan. If new commits or replies change the plan, discuss the affected threads again before acting.
 
-Process the `change` threads one at a time, in file order:
+Process the `change` entries one at a time, in file order:
 
 ### a. Implement
 
@@ -117,7 +131,7 @@ Build it with the method in the `implement` skill (`../implement/SKILL.md`, rela
 
 ### b. Commit
 
-One commit per thread. Follow this repo's/user's commit conventions, and format before committing with whatever this repo uses. The commit message should describe the change itself, not reference "PR comment #N" (that association lives in the reply, not the commit).
+One commit per thread or body finding. Follow this repo's/user's commit conventions, and format before committing with whatever this repo uses. The commit message should describe the change itself, not reference "PR comment #N" (that association lives in the reply, not the commit).
 
 If a single commit incidentally also resolves another open candidate (common when two reviewers flag the same code), that's fine - reply to both threads with the same commit link in step d rather than making a redundant commit. Track `thread_id → commit_sha`.
 
@@ -129,7 +143,7 @@ Once all `change` commits are made, push the branch (regular push only - never f
 
 ### d. Reply with the resolving commit link
 
-Re-fetch each thread before posting. If it was resolved or a new or edited actionable request changes what the approval covered, withhold the marker and report the pushed commit and changed thread. Otherwise reply **on that specific thread** (not a general PR comment) with a short message linking the commit:
+Body findings get no reply; the next review checks the pushed code. For threads, re-fetch each one before posting. If it was resolved or a new or edited actionable request changes what the approval covered, withhold the marker and report the pushed commit and changed thread. Otherwise reply **on that specific thread** (not a general PR comment) with a short message linking the commit:
 
 > Addressed in <commit link>.
 
@@ -143,9 +157,9 @@ For each `reply` thread, re-fetch it and post the user-approved clarification on
 
 Summarize:
 
-- **Addressed**: Each thread with its commit link
+- **Addressed**: Each thread or body finding with its commit link
 - **Replied to reviewer**: Each thread with the gist of the reply
-- **Skipped**: Threads left untouched at the user's direction
+- **Skipped**: Threads and body findings left untouched at the user's direction
 
 Do **not** resolve/close any thread - that's the reviewer's call.
 

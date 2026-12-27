@@ -42,6 +42,13 @@ gh api graphql -f query='
 ```
 Follow `pageInfo` to exhaustion. For more threads, add an `after: $cursor` argument and declare `$cursor: String` in the query. For more replies on a thread, query `node(id: $threadId) { ... on PullRequestReviewThread { comments(first: 50, after: $cursor) { pageInfo { hasNextPage endCursor } nodes { databaseId author { login } body url createdAt diffHunk } } } }` with `$threadId: ID!` and `$cursor: String`.
 
+**Fetch the `review-pr` review bodies.** `review-pr` posts as the user or as a bot, so match the text that starts every review, not the login:
+```
+gh api --paginate repos/<owner>/<repo>/pulls/<pr-number>/reviews \
+  --jq '.[] | select(.body | test("^(Partial a|A)utomated review by Claude and Codex")) | {submitted_at, commit_id, html_url, body}'
+```
+Reviews come oldest first. Use the last one that starts with `Automated review` and any `Partial automated review` after it, or every partial one if there is no full review. No output means the PR has no body findings.
+
 **Reply to a thread** using the first comment's `databaseId`:
 ```
 gh api repos/<owner>/<repo>/pulls/<pr-number>/comments/<databaseId>/replies -f body="Addressed in <commit-link>."
