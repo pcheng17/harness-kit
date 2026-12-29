@@ -80,7 +80,7 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 The steps around a PR once the code is written.
 
 - **`/pr`**: The template for a PR body (see step 2 of the main flow).
-- **`/address-pr-comments`**: Work through a PR's unresolved review threads, and the findings `review-pr` lists in its review body, with you. Discuss each one and get your decision first, then one commit per fix and a reply on each thread linking the commit. It never resolves threads; that's left to the reviewer.
+- **`/address-pr-comments`**: Work through a PR's unresolved review threads, and the findings `review-pr` lists in its review body. It fixes the clear ones without asking and gets your decision on the rest, then one commit per fix and a reply on each thread linking the commit. It never resolves threads; that's left to the reviewer.
 - **`/resolve-merge-conflict`**: Finish an in-progress merge or rebase. Read the primary sources behind each side, resolve every hunk preserving both intents where possible, run the project's checks, and complete it.
 
 ## Standalone
