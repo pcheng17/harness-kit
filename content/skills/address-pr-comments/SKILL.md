@@ -1,6 +1,6 @@
 ---
 name: address-pr-comments
-description: "Fix the clear PR review comments, ask you about the rest, then commit the fixes and reply on their threads."
+description: "Fix the clear PR review comments, ask the user about the rest, then commit the fixes and reply on their threads."
 disable-model-invocation: true
 ---
 
