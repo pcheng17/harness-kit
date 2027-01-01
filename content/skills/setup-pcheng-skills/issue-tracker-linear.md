@@ -2,15 +2,9 @@
 
 Specs and tickets for this repo live as Linear issues.
 
-## MCP only - no CLI
+## Connect to Linear
 
-Unlike GitHub/GitLab, there is no local CLI for Linear. All operations go through the **Linear MCP server** (`mcp__linear__*` tools). Before first use in a session:
-
-1. Check whether Linear's real tools (create/read/list/comment) are already available via `ToolSearch`. If only `mcp__linear__authenticate` / `mcp__linear__complete_authentication` show up, the server isn't authenticated yet.
-2. If not authenticated, call `mcp__linear__authenticate` to start the OAuth flow, share the authorization URL with the user, then call `mcp__linear__complete_authentication` with the callback URL once they approve it in their browser.
-3. Once authenticated, the server's real tools (issue create/read/list/comment/update, team and project lookups, etc.) become available. Use `ToolSearch` to find their exact names and schemas - they're versioned by the MCP server and shouldn't be hard-coded here.
-
-Re-check authentication at the start of any session that needs Linear - it does not persist across all environments (e.g. remote/headless runs may lose it).
+Use the Linear MCP server for tracker operations. Discover the available tools and their input schemas in the current session. If the server reports that authorization is required, follow the connection flow provided by the current harness. If the tools remain unavailable, tell the user what access is missing.
 
 ## Team scoping
 
@@ -21,11 +15,10 @@ Linear issues live under a specific **team** (and optionally a **project**) with
 
 ## Conventions
 
-- **Identifiers**: Linear issues are addressed by a team-prefixed key like `ENG-123`, not a bare number. Use the full key when referencing an issue.
-- **Create an issue**: Use the MCP create-issue tool, passing the team (and project, if applicable), title, and description.
-- **Read an issue**: Use the MCP get/read-issue tool with its `ENG-123`-style identifier.
-- **List issues**: Use the MCP list/search-issues tool, filtered by team, state, and/or label as needed.
-- **Comment on an issue**: Use the MCP create-comment tool.
+- **Identifiers**: Use the full issue key, such as `ENG-123`, when referencing an issue. If a tool requires an internal ID, search by the full key and verify the exact match before using its ID.
+- **Create an issue**: Provide the configured team, the project if scoped to one, the title, and the description. Resolve the team or project to an ID if the tool requires it.
+- **List issues**: Filter by team, state, and label as needed.
+- **Comment on an issue**: Use the Linear comment operation with the issue reference its schema requires.
 - **Labels vs. state**: Linear separates **workflow state** (e.g. Backlog, Todo, In Progress, Done, Canceled - one per issue) from **labels** (free-form tags, many per issue). Triage roles map to **labels** here (see `triage-labels.md`), independent of whatever workflow state the issue is in.
 - **Starting work**: When beginning work on a Linear ticket, transition its state to **In Progress** via the MCP update-issue tool.
 - **Triage label removal**: Whenever a ticket's state is transitioned to In Progress, remove its triage label (see `triage-labels.md`) as part of that same update, if one is present on the ticket.
@@ -38,10 +31,10 @@ Not applicable. Linear is issue-only - it doesn't host code or pull requests. If
 
 ## When a skill says "publish to the issue tracker"
 
-Create a Linear issue via the MCP create-issue tool, in the configured team/project.
+Create a Linear issue in the configured team and project.
 
 ## When a skill says "fetch the relevant ticket"
 
-Use the MCP get-issue tool with the issue's `ENG-123`-style identifier, then the MCP list-comments tool with the same identifier: get-issue does not return comments.
+Read the issue using its full key or resolved internal ID. Fetch its comments as well. If the issue result does not include comments, use the available comment retrieval operation with the issue reference its schema requires.
 
 An agent brief comment (from the `triage` skill) is the contract: where it and the issue body disagree, the newest brief wins.
