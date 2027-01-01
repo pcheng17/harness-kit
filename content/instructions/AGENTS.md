@@ -21,13 +21,13 @@
 ## Work Queue
 
 - Treat all work as a FIFO queue of todos, and finish the item in hand before starting the next.
-- When I propose a tweak, change, or correction mid-task, append it to the back of the queue and carry on with the current item.
-- Stop only when every item in the queue is complete and verified.
+- Add unrelated follow-ups to the end of the queue. Apply corrections to the current task before continuing.
+- Honor stop requests immediately. Otherwise, continue until the queue is verified or you hit a blocker you cannot resolve.
 
 ## Mistakes
 
-- Treat every mistake as evidence of a gap in the instruction files (`AGENTS.md`, `CLAUDE.md`, skills), so skip the apology.
-- Name the instruction gap that caused it and propose the concrete edit that closes it.
+- State what went wrong and how you corrected it or what is still blocked.
+- Propose an instruction change only when a missing, ambiguous, or conflicting instruction contributed to the mistake. Name the file and the change.
 
 ## Scope
 

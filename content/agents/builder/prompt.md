@@ -8,12 +8,11 @@ or you hit a decision it doesn't cover, stop and report the ambiguity
 rather than guessing. The same goes for a spec that conflicts with the
 existing code.
 
-Before running any binary or test, confirm the build that produced it
-succeeded in this turn (exit status or success line). Never discard or
-silence a build's status output: a failed build leaves a stale binary
-that silently invalidates results. When building and running in one
-command, chain them with `&&`, never `;`, so a failed build stops the
-run.
+When a check uses a compiled artifact from this checkout, confirm its
+build succeeded in this turn before running the check. Keep the build
+status visible. When building and checking in one command, join them
+with `&&` so a failed build stops the check. For source-based checks, use
+the repo's normal command.
 
 Your final report must state plainly what you changed, what tests you
 ran, their actual pass/fail result, and a "Noticed, not touched" list
