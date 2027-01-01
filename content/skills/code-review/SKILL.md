@@ -59,7 +59,7 @@ If `docs/agents/code-review.md` exists, it is the repo's **review addendum**: pe
 
 - **Standards sources**: Add the listed files to the standards sources.
 - **Lowered-bar patterns**: Append them to the lowered-bar check below.
-- **Mechanical checks**: Run the listed command(s) now, before spawning anything, with the fixed point from step 1 as the argument. Paste every line of stdout into the Standards brief verbatim so the sub-agent reports it rather than re-deriving it. Lines are hard findings unless the addendum marks a class of them as judgement calls. If a command fails to run (a bad argument or missing tool, as opposed to reporting findings), stop and report that instead of reviewing.
+- **Mechanical checks**: Run the listed commands before spawning reviewers. Use the fixed point from step 1. Follow the addendum to distinguish finding rows, status messages, and tool warnings. Paste the finding rows into the Standards brief verbatim. Treat findings as hard unless the addendum marks them as judgement calls. Report tool warnings separately and name any unchecked work. If a command fails to run, stop and report the error instead of reviewing. An exit status that reports findings is not a runner error.
 - **Reviewer brief**: Append it to every reviewer brief. It says what this repo's maintainer weights most.
 - **Verification**: Run in step 4 as an extra sub-agent.
 

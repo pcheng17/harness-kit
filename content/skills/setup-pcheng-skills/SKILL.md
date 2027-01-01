@@ -21,7 +21,7 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 Look at the current repo to understand its starting state. Read whatever exists; don't assume:
 
 - `git remote -v` and `.git/config` - is this a GitHub repo? Which one?
-- `AGENTS.md` and `CLAUDE.md` at the repo root - does either exist? Is there already an `## Agent skills` section in either?
+- Root `AGENTS.md` and `CLAUDE.md`. Check whether one imports the other and whether either contains an `## Agent skills` block.
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/` - does this skill's prior output already exist?
@@ -43,7 +43,7 @@ Default posture: these skills were designed for GitHub. If a `git remote` points
 
 - **GitHub**: Issues live in the repo's GitHub Issues (uses the `gh` CLI)
 - **GitLab**: Issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Linear**: Issues live in a Linear workspace (MCP only, no CLI - requires authenticating the Linear MCP server; see [issue-tracker-linear.md](./issue-tracker-linear.md))
+- **Linear**: Use the Linear MCP server. See the [Linear tracker template](./issue-tracker-linear.md).
 - **Local markdown**: Specs and tickets live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
 - **Other** (Jira, etc.): Ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
@@ -55,7 +55,7 @@ If, and only if, the user picked **Linear**, ask one follow-up:
 
 > Explainer: Linear issues live under a specific **team** within your workspace (and sometimes a project within that team), not just "the workspace" as a whole. The skills need to know which team to create and search issues in.
 
-- **Which Linear team**: Ask the user, or authenticate the Linear MCP server first (if not already) and list teams via its tools so the user can pick from real options instead of typing a name from memory. Record the team (and project, if the user scopes to one) in `docs/agents/issue-tracker.md`.
+- **Which Linear team**: Discover the available Linear MCP tools and list teams for the user to choose from. If access is missing, follow the connection guidance in the Linear tracker template or ask for the team key. Record the team and any project scope in `docs/agents/issue-tracker.md`.
 
 **Section B - Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
@@ -71,24 +71,17 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 
 ### 3. Confirm and edit
 
-Show the user a draft of:
+Choose the file that will own the `## Agent skills` block:
 
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+1. If `CLAUDE.md` imports the repo's `AGENTS.md`, choose `AGENTS.md`. If the wrapper already has a separate block, include its consolidation in the draft.
+2. Otherwise, use the existing block's file if only one file has the block. If neither has the block and only one instruction file exists, use that file.
+3. If both files exist and neither rule picks one, ask which should own the block. If neither exists, propose `AGENTS.md` and confirm the filename with the user.
 
-Let them edit before writing.
+Show the user the proposed file and block. Also show the drafts for `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and, if Section B ran, `docs/agents/triage-labels.md`. Confirm before writing.
 
 ### 4. Write
 
-**Pick the file to edit:**
-
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create - don't pick for them.
-
-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa) - always edit the one that's already there.
-
-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+Update the confirmed file's `## Agent skills` block in place or add it if missing. Preserve unrelated subsections, surrounding instructions, and any import. Keep one copy of the block. Remove or move a duplicate only as confirmed in the draft.
 
 The block:
 
