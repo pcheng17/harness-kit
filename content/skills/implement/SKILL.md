@@ -32,7 +32,11 @@ When the spec and the existing code disagree, or the spec is silent on a decisio
 
 Keep changes to what your caller asked. Collect anything you spot outside it in a **Noticed, not touched** list for the final message.
 
-Build and run the relevant single tests regularly as you go. Commit each slice as a **save point** once it is green, meaning the build passes and the tests covering it pass, and once `tdd`'s refactor step has tidied it. Stage only that slice's files, so every commit on the branch is a working state. When a slice won't go green, `git restore` back to the last save point and rethink it rather than committing it broken. When the current branch is the repo's default branch, ask your caller before the first commit whether to branch or leave the work uncommitted.
+Build and run the relevant tests as you go. Commit each slice as a **save point** after the build and its tests pass and you finish the `tdd` refactor step. Stage only the changes you made for that slice, even in files with other edits. Preserve unrelated staged changes without including them in the commit.
+
+If a slice won't go green, undo only changes you made for that slice and rethink it. If you can't isolate your changes for a commit or a rollback, leave the checkout and index unchanged and tell your caller what is blocked.
+
+When the current branch is the repo's default branch, ask your caller before the first commit whether to branch or leave the work uncommitted.
 
 Run the full test suite once all slices are in.
 

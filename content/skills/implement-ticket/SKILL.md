@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Implement ticket
 
-This skill is a **playbook**. It sequences other skills and owns the lifecycle around them, and each skill owns its own method. Skills are named by path, relative to this skill's folder. When a step names one, read its `SKILL.md` in full and follow it for that step only, then return here. A composed skill's own "stop" ends that step and returns here, unless it is a question for the user.
+This skill is a **playbook**. It sequences other skills and owns the lifecycle around them, and each skill owns its own method. Skills are named by path, relative to this skill's folder. When a step names one, read its `SKILL.md` in full and follow it for that step only, then return here. Advance only when the step meets its completion criterion. If the composed skill needs a decision, ask the user and wait. If a blocker prevents the step from completing, stop the playbook and report the blocker.
 
 Your **caller** is the user who invoked this playbook. If you can't ask them mid-task, end your turn with the question.
 
@@ -45,7 +45,7 @@ Skip this step when your caller said `no-pr`. Push the branch and use the `pr` s
 
 ### 8. Park and report
 
-Park the slot with `wt.sh park` whenever you stop working in it: once the PR is open, or when the work is abandoned or no PR is wanted.
+Park the slot with `wt.sh park` whenever you stop working in it: once the PR is open, or when the work is abandoned or no PR is wanted, or when a blocker ends the run.
 
 Report these items.
 
